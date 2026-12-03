@@ -67,6 +67,37 @@ test("share: a refused clipboard hands over the text instead of doing nothing", 
   await expect.poll(() => offered).toContain("Mötesbokaren");
 });
 
+test("typewriter: a tap on the line or Space shows the whole text and the answers at once", async ({ page }) => {
+  // The suite runs with reduced motion, which never types; this one needs the typewriter.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/kontoret/");
+  await page.getByRole("button", { name: "STÄMPLA IN" }).click();
+  // With motion on, the intro takes 320 ms to leave before the controls exist.
+  await expect(page.locator("#intro")).toBeHidden();
+  await page.locator('[data-hotspot="liv"]').focus();
+  await page.keyboard.press("Enter");
+  const line = page.locator("#speaker-line");
+  const choices = page.locator("#dialogue-choices button");
+  // Liv's opener is over 100 characters at 19 ms each: untouched it takes more than two seconds.
+  await expect(line).not.toHaveText("");
+  await expect(choices).toHaveCount(0);
+  await line.click();
+  await expect(choices).toHaveCount(3, { timeout: 500 });
+  expect((await line.textContent())!.length).toBeGreaterThan(100);
+  await expect(choices.first()).toBeEnabled();
+  await choices.first().click();
+  const next = page.locator("#dialogue-close");
+  // The answers leave after 320 ms, then the response starts typing.
+  await expect(choices).toHaveCount(0);
+  await expect(line).not.toHaveText("", { timeout: 2000 });
+  await expect(next).toBeHidden();
+  await page.keyboard.press("Space");
+  await expect(next).toBeVisible({ timeout: 500 });
+  // The same Space must not also close the dialogue.
+  await expect(page.locator("#dialogue")).toBeVisible();
+});
+
 test("phone portrait: a drag pans without opening a dialogue, then a tap still works", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/kontoret/");

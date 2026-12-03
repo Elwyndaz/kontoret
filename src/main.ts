@@ -39,6 +39,8 @@ const state = createState();
 let step = 0;
 let soundEnabled = false;
 let typingTimer: number | null = null;
+// Set while a line is being typed out: calling it shows the rest at once.
+let finishTyping: (() => void) | null = null;
 let toastTimer: number | null = null;
 let inputLocked = false;
 let sceneReady = false;
@@ -144,6 +146,11 @@ window.addEventListener("keydown", (event) => {
   if (["1", "2", "3"].includes(event.key)) {
     const button = choices.querySelectorAll<HTMLButtonElement>("button")[Number(event.key) - 1];
     button?.click();
+  }
+  if (event.key === " " && finishTyping) {
+    event.preventDefault();
+    finishTyping();
+    return;
   }
   // Space on a focused button is the button's own activation: swallowing it here made Space unable to pick an answer.
   if (event.key === " " && event.target instanceof HTMLButtonElement) return;
@@ -258,23 +265,27 @@ function typeText(text: string, done: () => void): void {
   clearTyping();
   speakerLine.textContent = "";
   speakerAnnouncement.textContent = "";
-  if (reducedMotion) {
+  const finish = (): void => {
+    clearTyping();
     speakerLine.textContent = text;
     speakerAnnouncement.textContent = text;
     done();
+  };
+  if (reducedMotion) {
+    finish();
     return;
   }
   let index = 0;
+  finishTyping = finish;
   typingTimer = window.setInterval(() => {
-    speakerLine.textContent = text.slice(0, index + 1);
     index += 1;
-    if (index >= text.length) {
-      clearTyping();
-      speakerAnnouncement.textContent = text;
-      done();
-    }
+    speakerLine.textContent = text.slice(0, index);
+    if (index >= text.length) finish();
   }, 19);
 }
+
+// A tap anywhere on the dialogue box skips the typewriter; Space does the same in the keydown handler above.
+dialogue.addEventListener("click", () => finishTyping?.());
 
 dialogue.addEventListener("keydown", (event) => {
   if (event.key !== "Tab") return;
@@ -294,6 +305,7 @@ dialogue.addEventListener("keydown", (event) => {
 function clearTyping(): void {
   if (typingTimer !== null) window.clearInterval(typingTimer);
   typingTimer = null;
+  finishTyping = null;
 }
 
 function portraitUrl(id: SpeakerId): string {
