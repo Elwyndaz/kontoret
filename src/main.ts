@@ -79,12 +79,17 @@ startButton.addEventListener("click", () => {
 required<HTMLButtonElement>("#restart-button").addEventListener("click", () => window.location.reload());
 
 let shareText = "";
+// The card as a file for the share sheet, fetched when the result shows (phones only).
+let shareImage: File | null = null;
+// Native share sheet where it exists (phones), clipboard everywhere else.
+const sharesNatively = (): boolean => Boolean(navigator.share) && window.matchMedia("(pointer: coarse)").matches;
 const shareButton = required<HTMLButtonElement>("#share-button");
 shareButton.addEventListener("click", async () => {
-  // Native share sheet where it exists (phones), clipboard everywhere else.
   try {
-    if (navigator.share && window.matchMedia("(pointer: coarse)").matches) await navigator.share({ text: shareText });
-    else {
+    if (sharesNatively()) {
+      const files = shareImage && navigator.canShare?.({ files: [shareImage] }) ? [shareImage] : null;
+      await navigator.share(files ? { text: shareText, files } : { text: shareText });
+    } else {
       await navigator.clipboard.writeText(shareText);
       shareButton.textContent = "KOPIERAT";
       window.setTimeout(() => { shareButton.innerHTML = 'DELA RESULTAT <span aria-hidden="true">⇪</span>'; }, 2000);
@@ -254,6 +259,14 @@ function showResult(): void {
     li.append(b, line);
     scores.append(li);
   });
+  // Fetched now, not on the click: share() must run inside the tap, and a download in between can use that up.
+  // The image is a bonus: if it fails, the text is shared alone.
+  if (sharesNatively() && "canShare" in navigator) {
+    void fetch(`${BASE}assets/og-card.png`)
+      .then((response) => (response.ok ? response.blob() : Promise.reject(new Error(String(response.status)))))
+      .then((blob) => { shareImage = new File([blob], "kontoret.png", { type: "image/png" }); })
+      .catch(() => undefined);
+  }
   hotspotNav.hidden = true;
   dismissHint();
   result.hidden = false;

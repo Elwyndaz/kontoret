@@ -98,6 +98,31 @@ test("typewriter: a tap on the line or Space shows the whole text and the answer
   await expect(page.locator("#dialogue")).toBeVisible();
 });
 
+for (const canShareFiles of [true, false]) {
+  test(`share on a phone: the share sheet gets the text ${canShareFiles ? "and the card image" : "alone when files cannot be shared"}`, async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    page.on("pageerror", (error) => { throw error; });
+    await page.addInitScript((can) => {
+      const w = window as unknown as { shared: unknown };
+      Object.defineProperty(navigator, "canShare", { value: (data: ShareData) => can || !data.files });
+      Object.defineProperty(navigator, "share", { value: (data: ShareData) => {
+        w.shared = { text: data.text, files: (data.files ?? []).map((file) => [file.name, file.type, file.size > 1000]) };
+        return Promise.resolve();
+      } });
+    }, canShareFiles);
+    const image = page.waitForResponse("**/assets/og-card.png");
+    await play(page, [0, 0, 0, 0, 0]);
+    expect((await image).ok()).toBe(true);
+    await page.locator("#share-button").click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { shared?: { text: string; files: unknown[] } }).shared)).toEqual({
+      text: expect.stringContaining("Dirigenten"),
+      files: canShareFiles ? [["kontoret.png", "image/png", true]] : [],
+    });
+    await context.close();
+  });
+}
+
 test("phone portrait: a drag pans without opening a dialogue, then a tap still works", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/kontoret/");
