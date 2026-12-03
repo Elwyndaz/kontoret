@@ -190,7 +190,9 @@ export interface Archetype {
   reading: string;
 }
 
-const archetypes: Record<"dirigenten" | "diplomaten" | "kaptenen" | "motesbokaren", Archetype> = {
+// The key is also the address of the archetype's share page (/kontoret/dirigenten/) and the name of its card.
+export type ArchetypeSlug = "dirigenten" | "diplomaten" | "kaptenen" | "motesbokaren";
+export const archetypes: Record<ArchetypeSlug, Archetype> = {
   dirigenten: {
     name: "DIRIGENTEN",
     title: "Tydligt vad som gäller, tryggt att säga emot",
@@ -230,6 +232,7 @@ const archetypes: Record<"dirigenten" | "diplomaten" | "kaptenen" | "motesbokare
 };
 
 export interface Verdict {
+  slug: ArchetypeSlug;
   archetype: Archetype;
   summary: string;
   // One plain sentence per axis: what you did, not a number.
@@ -246,13 +249,14 @@ export function evaluate(state: StoryState): Verdict {
   const { tydlighet, trygghet } = state.scores;
   const clear = tydlighet >= 2;
   const safe = trygghet >= 2;
-  const archetype = clear && safe ? archetypes.dirigenten : safe ? archetypes.diplomaten : clear ? archetypes.kaptenen : archetypes.motesbokaren;
+  const slug: ArchetypeSlug = clear && safe ? "dirigenten" : safe ? "diplomaten" : clear ? "kaptenen" : "motesbokaren";
+  const archetype = archetypes[slug];
   const extra = archetype.summaryIf?.find(([tag]) => tag === "*" || state.tags.has(tag))?.[1];
   const axes = (Object.keys(axisLines) as Axis[]).map((axis): [string, string] => {
     const score = state.scores[axis];
     return [axis, axisLines[axis][score >= 2 ? 0 : score >= 0 ? 1 : 2]];
   });
-  return { archetype, summary: extra ? `${archetype.summary} ${extra}` : archetype.summary, axes };
+  return { slug, archetype, summary: extra ? `${archetype.summary} ${extra}` : archetype.summary, axes };
 }
 
 export function createState(): StoryState {

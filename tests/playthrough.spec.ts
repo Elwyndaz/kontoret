@@ -51,7 +51,8 @@ test("desktop: five dialogues reach a result and the share text lands on the cli
   await page.locator("#share-button").click();
   const clip = await page.evaluate(() => navigator.clipboard.readText());
   expect(clip).toContain("Dirigenten");
-  expect(clip).toContain("/kontoret/");
+  // The link goes to the archetype's own page, so the preview shows what the player got.
+  expect(clip).toContain("/kontoret/dirigenten/");
 });
 
 test("share: a refused clipboard hands over the text instead of doing nothing", async ({ page }) => {
@@ -111,7 +112,7 @@ for (const canShareFiles of [true, false]) {
         return Promise.resolve();
       } });
     }, canShareFiles);
-    const image = page.waitForResponse("**/assets/og-card.png");
+    const image = page.waitForResponse("**/assets/og-dirigenten.png");
     await play(page, [0, 0, 0, 0, 0]);
     expect((await image).ok()).toBe(true);
     await page.locator("#share-button").click();
@@ -122,6 +123,28 @@ for (const canShareFiles of [true, false]) {
     await context.close();
   });
 }
+
+test("share pages: each archetype has its own address, preview tags and card, and is still the game", async ({ page }) => {
+  const names = { dirigenten: "Dirigenten", diplomaten: "Diplomaten", kaptenen: "Kaptenen", motesbokaren: "Mötesbokaren" };
+  for (const [slug, name] of Object.entries(names)) {
+    // vite preview answers an unknown path with the main index.html, so the tags below are what proves the copy exists.
+    await page.goto(`/kontoret/${slug}/`);
+    const og = (property: string) => page.locator(`meta[property="og:${property}"]`).getAttribute("content");
+    expect(await og("url")).toBe(`https://orgutveckling.se/kontoret/${slug}/`);
+    expect(await og("title")).toBe(`Jag blev ${name} på Kontoret`);
+    expect(await og("description")).toContain("Vilken chef blir du?");
+    expect(await og("image")).toBe(`https://orgutveckling.se/kontoret/assets/og-${slug}.png`);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    const size = await page.evaluate(async (src) => {
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      return [image.naturalWidth, image.naturalHeight];
+    }, `/kontoret/assets/og-${slug}.png`);
+    expect(size).toEqual([1200, 627]);
+    await expect(page.getByRole("button", { name: "STÄMPLA IN" })).toBeEnabled();
+  }
+});
 
 test("phone portrait: a drag pans without opening a dialogue, then a tap still works", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

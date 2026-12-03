@@ -242,14 +242,14 @@ function closeDialogue(): void {
 }
 
 function showResult(): void {
-  const { archetype, summary, axes } = evaluate(state);
+  const { slug, archetype, summary, axes } = evaluate(state);
   required<HTMLElement>("#result-name").textContent = archetype.name;
   required<HTMLElement>("#result-title").textContent = archetype.title;
   required<HTMLElement>("#result-summary").textContent = summary;
   required<HTMLElement>("#result-cost").textContent = archetype.cost;
   required<HTMLElement>("#result-research").textContent = archetype.research;
   required<HTMLElement>("#result-reading").textContent = archetype.reading;
-  shareText = `Jag blev ${capitalize(archetype.name)} på Kontoret, ett litet spel om första dagen som chef. ${archetype.title}. Vem blir du? ${window.location.origin}${BASE}`;
+  shareText = `Jag blev ${capitalize(archetype.name)} på Kontoret, ett litet spel om första dagen som chef. ${archetype.title}. Vem blir du? ${window.location.origin}${BASE}${slug}/`;
   const scores = required<HTMLElement>("#result-scores");
   scores.replaceChildren();
   axes.forEach(([label, line]) => {
@@ -259,10 +259,11 @@ function showResult(): void {
     li.append(b, line);
     scores.append(li);
   });
+  // The archetype's own address and card (scripts/share-pages.ts), so the link preview shows what the player got.
   // Fetched now, not on the click: share() must run inside the tap, and a download in between can use that up.
   // The image is a bonus: if it fails, the text is shared alone.
   if (sharesNatively() && "canShare" in navigator) {
-    void fetch(`${BASE}assets/og-card.png`)
+    void fetch(`${BASE}assets/og-${slug}.png`)
       .then((response) => (response.ok ? response.blob() : Promise.reject(new Error(String(response.status)))))
       .then((blob) => { shareImage = new File([blob], "kontoret.png", { type: "image/png" }); })
       .catch(() => undefined);
