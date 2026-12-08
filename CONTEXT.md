@@ -61,7 +61,7 @@ graph LR
 - Code: TypeScript, Vite as local build tooling, base path `/kontoret/`
 - Fonts: Pixelify Sans via `@fontsource`, system sans for running text
 - Data: `src/data/story.ts`, no backend, nothing stored
-- Tests: Playwright playthrough, `scripts/balance.ts` and node:test unit tests (`scripts/story.test.ts`, `scripts/scene.test.ts`) in the build
+- Tests: Playwright playthrough in Chromium, WebKit (iPhone 13) and Firefox, `scripts/balance.ts` and node:test unit tests (`scripts/story.test.ts`, `scripts/scene.test.ts`) in the build
 - CI: GitHub Actions builds, tests and deploys to Pages on push to `main`
 - Hosting: GitHub Pages, orgutveckling.se/kontoret
 
