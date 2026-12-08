@@ -366,10 +366,11 @@ function hideTooltip(): void {
   tooltip.classList.remove("is-visible");
 }
 
-const ambience = new Audio(`${BASE}assets/audio/office-ambience.mp3`);
+// Muted by default: fetching the 2,2 MB loop up front cost every visitor bandwidth for a sound most never turn on.
+// No src until the sound is turned on: WebKit on Linux fetched it despite preload "none" (CI, 2026-12-08).
+const ambience = new Audio();
 ambience.loop = true;
 ambience.volume = 0.45;
-// Muted by default: fetching the 2,2 MB loop up front cost every visitor bandwidth for a sound most never turn on.
 ambience.preload = "none";
 
 function playCue(name: Cue): void {
@@ -380,6 +381,8 @@ function playCue(name: Cue): void {
 }
 
 function setAmbience(on: boolean): void {
-  if (on) void ambience.play().catch(() => undefined);
-  else ambience.pause();
+  if (on) {
+    if (!ambience.src) ambience.src = `${BASE}assets/audio/office-ambience.mp3`;
+    void ambience.play().catch(() => undefined);
+  } else ambience.pause();
 }

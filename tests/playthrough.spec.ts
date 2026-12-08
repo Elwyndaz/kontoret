@@ -289,7 +289,7 @@ test("short viewports: the result screen scrolls so share, restart and the cours
   }
 });
 
-test("load: no console errors or warnings under the production CSP, no muted audio download, and the sound button's name contains its visible text", async ({ page }) => {
+test("load: no console errors or warnings under the production CSP, no muted audio download, and the sound button's name contains its visible text", async ({ page, browserName }) => {
   const messages: string[] = [];
   page.on("console", (message) => { if (["error", "warning"].includes(message.type())) messages.push(message.text().slice(0, 160)); });
   const audio: string[] = [];
@@ -311,6 +311,8 @@ test("load: no console errors or warnings under the production CSP, no muted aud
     expect((await toggle.getAttribute("aria-label"))!.toLowerCase()).toContain(visible);
     await toggle.click();
   }
+  // Turning the sound on is what fetches the loop. WebKit on Windows loads media outside Playwright's request events.
+  if (browserName !== "webkit") await expect.poll(() => audio.length).toBeGreaterThan(0);
 });
 
 test("keyboard: colleague buttons are named like the scene hotspot labels", async ({ page }) => {
