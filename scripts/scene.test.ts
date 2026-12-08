@@ -291,7 +291,7 @@ test("hotspot tap: only after start, never during a dialogue or after a drag", (
 });
 
 test("hover shows the focus ring with 6 px padding and the label tooltip, leave hides both", () => {
-  const { bus, hotspots, ring, events } = setup(2000, 941);
+  const { bus, world, hotspots, ring, events } = setup(2000, 941);
   hotspots[0].fire("pointerenter", { clientX: 5, clientY: 6 });
   assert.equal(ring("focus").classList.contains("is-visible"), false);
   assert.deepEqual(events, []);
@@ -306,8 +306,14 @@ test("hover shows the focus ring with 6 px padding and the label tooltip, leave 
   assert.equal(ring("focus").classList.contains("is-visible"), false);
   assert.deepEqual(events.at(-1), ["tooltip:hide"]);
   bus.emit("dialogue:start", "liv");
-  hotspots[0].fire("pointerenter", { clientX: 5, clientY: 6 });
+  const before = events.length;
+  hotspots[1].fire("pointerenter", { clientX: 5, clientY: 6 });
   assert.equal(ring("focus").classList.contains("is-visible"), false);
+  // No "Prata med Nadja" mid-dialogue: the click would do nothing, and the cursor stops saying it would.
+  assert.equal(events.slice(before).some((e) => e[0] === "tooltip:show"), false);
+  assert.equal(world.classList.contains("is-talking"), true);
+  bus.emit("dialogue:closed");
+  assert.equal(world.classList.contains("is-talking"), false);
 });
 
 test("hotspot labels, in spec order", () => {

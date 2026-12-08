@@ -101,6 +101,10 @@ input:focus-visible {
   cursor: pointer;
 }
 
+.world.is-talking .hotspot {
+  cursor: default;
+}
+
 .ring {
   border: 3px solid var(--amber);
   opacity: 0;

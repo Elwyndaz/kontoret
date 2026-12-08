@@ -135,7 +135,8 @@ export class OfficeScene {
       zone.className = "hotspot";
       place(zone, spec, 0);
       zone.addEventListener("pointerenter", (event) => {
-        if (!this.started) return;
+        // During a dialogue a hotspot does nothing, so it must not offer "Prata med Nadja" either.
+        if (!this.started || this.dialogueOpen) return;
         this.showFocus(spec);
         this.bus.emit("tooltip:show", spec.label, event.clientX, event.clientY);
       });
@@ -168,6 +169,7 @@ export class OfficeScene {
   private startDialogue(id: SpeakerId): void {
     const spec = this.specs.get(id)!;
     this.dialogueOpen = true;
+    this.world.classList.add("is-talking");
     this.guideSpec = null;
     this.focusRing.classList.remove("is-visible");
     this.guideRing.classList.remove("is-visible");
@@ -197,6 +199,7 @@ export class OfficeScene {
 
   private onDialogueClosed(): void {
     this.dialogueOpen = false;
+    this.world.classList.remove("is-talking");
     this.frameOn(WORLD_WIDTH / 2, WORLD_HEIGHT / 2, 1);
   }
 
