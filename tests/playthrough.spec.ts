@@ -44,12 +44,21 @@ test.beforeEach(async ({ page }) => {
   page.on("pageerror", (error) => { throw error; });
 });
 
-test("desktop: five dialogues reach a result and the share text lands on the clipboard", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("desktop: five dialogues reach a result and the share text lands on the clipboard", async ({ page, context, browserName }) => {
+  // Only Chromium can grant clipboard-read; elsewhere a spy on writeText sees what the page copied.
+  if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => {
+    const clipboard = navigator.clipboard;
+    const write = clipboard.writeText.bind(clipboard);
+    clipboard.writeText = (text: string) => { (window as unknown as { copied: string }).copied = text; return write(text); };
+  });
   await page.setViewportSize({ width: 1440, height: 900 });
   expect(await play(page, [0, 0, 0, 0, 0])).toBe("DIRIGENTEN");
   await page.locator("#share-button").click();
-  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  await expect(page.locator("#share-button")).toHaveText("KOPIERAT");
+  const clip = browserName === "chromium"
+    ? await page.evaluate(() => navigator.clipboard.readText())
+    : await page.evaluate(() => (window as unknown as { copied: string }).copied);
   expect(clip).toContain("Dirigenten");
   // The link goes to the archetype's own page, so the preview shows what the player got.
   expect(clip).toContain("/kontoret/dirigenten/");
@@ -100,8 +109,9 @@ test("typewriter: a tap on the line or Space shows the whole text and the answer
 });
 
 for (const canShareFiles of [true, false]) {
-  test(`share on a phone: the share sheet gets the text ${canShareFiles ? "and the card image" : "alone when files cannot be shared"}`, async ({ browser, baseURL }) => {
-    const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  test(`share on a phone: the share sheet gets the text ${canShareFiles ? "and the card image" : "alone when files cannot be shared"}`, async ({ browser, baseURL, browserName }) => {
+    // Firefox has no isMobile; hasTouch alone gives it the coarse pointer the share sheet path checks for.
+    const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: browserName !== "firefox", viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
     const page = await context.newPage();
     page.on("pageerror", (error) => { throw error; });
     await page.addInitScript((can) => {
@@ -249,7 +259,7 @@ test("keyboard: Space picks the focused answer and then continues", async ({ pag
   await expect(page.locator("#dialogue")).toBeHidden();
 });
 
-test("short viewports: the result screen scrolls so share, restart and the course link stay reachable", async ({ page }) => {
+test("short viewports: the result screen scrolls so share, restart and the course link stay reachable", async ({ page, isMobile }) => {
   for (const viewport of [{ width: 844, height: 390 }, { width: 390, height: 700 }]) {
     await page.setViewportSize(viewport);
     await play(page, [0, 0, 0, 0, 0]);
@@ -257,8 +267,12 @@ test("short viewports: the result screen scrolls so share, restart and the cours
     // The panel is taller than the overlay on these viewports, so the overlay itself has to scroll.
     expect(await result.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
     expect(await result.evaluate((el) => getComputedStyle(el).overflowY)).toBe("auto");
-    await page.mouse.move(viewport.width / 2, viewport.height / 2);
-    await page.mouse.wheel(0, 800);
+    // Mobile WebKit has no mouse wheel in Playwright; there the overflow check above is the proof a finger can scroll.
+    if (isMobile) await result.evaluate((el) => el.scrollBy(0, 800));
+    else {
+      await page.mouse.move(viewport.width / 2, viewport.height / 2);
+      await page.mouse.wheel(0, 800);
+    }
     await expect.poll(() => result.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
     // Scrolled to the bottom, the shade must still cover the whole viewport, or the panel renders over the unshaded game world.
     await result.evaluate((el) => { el.scrollTop = el.scrollHeight; });
@@ -327,7 +341,7 @@ test("touch: every :hover rule sits under (hover: hover), so a tap never leaves 
 });
 
 for (const gone of ["js|css", "css"]) {
-  test(`deploy: yesterday's cached index.html whose hashed ${gone} is gone offers a reload instead of loading forever @webkit`, async ({ page }) => {
+  test(`deploy: yesterday's cached index.html whose hashed ${gone} is gone offers a reload instead of loading forever`, async ({ page }) => {
     await page.route("**/kontoret/", async (route) => {
       const response = await route.fetch();
       const html = (await response.text()).replace(new RegExp(`index-[\\w-]+\\.(${gone})"`, "g"), 'index-YESTRDAY.$1"');
@@ -346,7 +360,7 @@ for (const gone of ["js|css", "css"]) {
   });
 }
 
-test("slow stylesheet: no false stale deploy, and the room still fills the screen @webkit", async ({ page }) => {
+test("slow stylesheet: no false stale deploy, and the room still fills the screen", async ({ page }) => {
   // WebKit runs deferred and module scripts before a slow stylesheet applies: the old stale.js check offered LADDA OM,
   // and the camera measured an unstyled 18 px root and drew the room at 2 % of its size.
   await page.route("**/kontoret/assets/*.css", async (route) => { await new Promise((done) => setTimeout(done, 400)); await route.continue(); });

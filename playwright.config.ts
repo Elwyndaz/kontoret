@@ -12,8 +12,10 @@ export default defineConfig({
   },
   projects: [
     { name: "chromium" },
-    // Every other run was Chromium only, so a WebKit-only race in public/stale.js shipped (2026-11-25). Tagged tests run there too.
-    { name: "webkit", use: { ...devices["iPhone 13"] }, grep: /@webkit/ },
+    // A Chromium-only suite shipped a WebKit-only race in public/stale.js (2026-11-25), so the whole suite runs on an
+    // iPhone profile and in desktop Firefox too (2026-12-08).
+    { name: "webkit", use: { ...devices["iPhone 13"] } },
+    { name: "firefox", use: { browserName: "firefox" } },
   ],
   webServer: {
     command: "npx vite preview --port 4173",
