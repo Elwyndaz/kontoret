@@ -85,6 +85,9 @@ export class OfficeScene {
     // Portrait crops the room, so a drag pans it. Taps stay taps via the moved flag.
     root.addEventListener("pointermove", (event) => {
       if (!this.drag) return;
+      // A mouse released outside the room (sound toggle, outside the window) sends its pointerup elsewhere,
+      // so the room followed the bare mouse afterwards. No button held means the drag is over.
+      if (event.buttons === 0) return endDrag();
       const dx = event.clientX - this.drag.x;
       const dy = event.clientY - this.drag.y;
       if (!this.drag.moved && Math.hypot(dx, dy) < 12) return;

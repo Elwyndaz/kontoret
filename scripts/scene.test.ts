@@ -242,6 +242,21 @@ test("drag: ignored before start, pans past 12 px only, clamps to the room, and 
   assert.equal(world.classList.contains("is-dragging"), false);
 });
 
+test("a mouse released outside the room ends the drag at the next move with no button held", () => {
+  const { root, bus, world, camera } = setup(390, 844);
+  bus.emit("prototype:start");
+  root.fire("pointerdown", { clientX: 100, clientY: 100 });
+  root.fire("pointermove", { clientX: 130, clientY: 100, buttons: 1 });
+  assert.equal(world.classList.contains("is-dragging"), true);
+  const released = camera();
+  // No pointerup reached the root; the next move arrives with buttons 0.
+  root.fire("pointermove", { clientX: 300, clientY: 100, buttons: 0 });
+  assert.deepEqual(camera(), released);
+  assert.equal(world.classList.contains("is-dragging"), false);
+  root.fire("pointermove", { clientX: 10, clientY: 100, buttons: 1 });
+  assert.deepEqual(camera(), released);
+});
+
 test("a diagonal drag counts its length, not one axis", () => {
   const { root, bus, world } = setup(390, 844);
   bus.emit("prototype:start");
