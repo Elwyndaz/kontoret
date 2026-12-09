@@ -179,6 +179,10 @@ function openDilemma(): void {
   bus.emit("dialogue:start", dilemma.speaker);
   speakerName.textContent = speakers[dilemma.speaker];
   speakerPortrait.style.setProperty("--portrait", `url(${portraitUrl(dilemma.speaker)})`);
+  // Göran's and Mira's portraits were fetched only when their talk opened, so on a slow line the box showed an
+  // empty frame (Slow 3G, 2026-12-09). The next speaker's portrait now loads during this talk.
+  const next = dilemmas[step + 1];
+  if (next) new Image().src = portraitUrl(next.speaker);
   dialogue.hidden = false;
   dialogueClose.hidden = true;
   soundToggle.disabled = true;

@@ -270,6 +270,26 @@ test("keyboard: hotspot controls drive the whole loop", async ({ page }) => {
   await expect(page.locator("#result-name")).toBeFocused();
 });
 
+test("slow line: the next speaker's portrait loads during the current talk, so no talk opens on an empty frame", async ({ page }) => {
+  const fetched: string[] = [];
+  page.on("request", (request) => { const m = /portrait-(\w+)\.webp/.exec(request.url()); if (m) fetched.push(m[1]); });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/kontoret/");
+  await page.getByRole("button", { name: "STÄMPLA IN" }).click();
+  await page.waitForTimeout(400);
+  // Göran opens talk 3 and Mira talk 4: each must already be on its way while the talk before it is open.
+  for (const [who, next] of [["liv", "nadja"], ["nadja", "goran"], ["goran", "mira"]]) {
+    await page.locator(`[data-hotspot="${who}"]`).focus();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => fetched).toContain(next);
+    await expect(page.locator("#dialogue-choices button").first()).toBeEnabled();
+    await page.keyboard.press("1");
+    await expect(page.locator("#dialogue-close")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(700);
+  }
+});
+
 test("keyboard: Space picks the focused answer and then continues", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/kontoret/");
