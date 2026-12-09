@@ -21,8 +21,8 @@ async function expectHintClearOfControls(page: Page): Promise<void> {
   expect(covered).toBe(false);
 }
 
-async function play(page: Page, picks: number[]): Promise<string> {
-  await page.goto("/kontoret/");
+async function play(page: Page, picks: number[], load = true): Promise<string> {
+  if (load) await page.goto("/kontoret/");
   await page.getByRole("button", { name: "STÄMPLA IN" }).click();
   await page.waitForTimeout(400);
   for (let i = 0; i < ORDER.length; i += 1) {
@@ -62,6 +62,28 @@ test("desktop: five dialogues reach a result and the share text lands on the cli
   expect(clip).toContain("Dirigenten");
   // The link goes to the archetype's own page, so the preview shows what the player got.
   expect(clip).toContain("/kontoret/dirigenten/");
+});
+
+test("restart: STÄMPLA IN IGEN starts a fresh day in the page, so it works without a connection", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  expect(await play(page, [0, 0, 0, 0, 0])).toBe("DIRIGENTEN");
+  // A reload offline landed on the browser's own error page and the game was gone (2026-12-09).
+  await context.setOffline(true);
+  await page.locator("#restart-button").click();
+  await expect(page.locator("#result")).toBeHidden();
+  await expect(page.getByRole("button", { name: "STÄMPLA IN" })).toBeFocused();
+  // The scores start from zero: other answers give another archetype.
+  expect(await play(page, [2, 2, 2, 2, 2], false)).toBe("MÖTESBOKAREN");
+  await context.setOffline(false);
+});
+
+test("stalled tableau: the intro says the line is slow instead of loading in silence", async ({ page }) => {
+  await page.clock.install();
+  await page.route("**/office-tableau.webp", () => { /* never answers */ });
+  await page.goto("/kontoret/", { waitUntil: "domcontentloaded" });
+  await page.clock.runFor(16_000);
+  await expect(page.locator("#start-button")).toHaveText("LADDAR KONTORET…");
+  await expect(page.locator("#load-status")).toContainText("längre tid än vanligt");
 });
 
 test("share: a refused clipboard hands over the text instead of doing nothing", async ({ page }) => {

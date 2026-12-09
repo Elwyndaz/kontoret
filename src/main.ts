@@ -76,7 +76,21 @@ startButton.addEventListener("click", () => {
   playCue("confirm");
 });
 
-required<HTMLButtonElement>("#restart-button").addEventListener("click", () => window.location.reload());
+// A fresh day in the page, not a reload: offline a reload landed on the browser's error page (2026-12-09).
+required<HTMLButtonElement>("#restart-button").addEventListener("click", () => {
+  Object.assign(state, createState());
+  step = 0;
+  shareImage = null;
+  result.hidden = true;
+  result.scrollTop = 0;
+  hotspotNav.hidden = true;
+  sceneSummary.hidden = true;
+  playerLabel.hidden = true;
+  intro.classList.remove("is-leaving");
+  intro.hidden = false;
+  startButton.focus({ preventScroll: true });
+  playCue("click");
+});
 
 let shareText = "";
 // The card as a file for the share sheet, fetched when the result shows (phones only).
@@ -132,6 +146,10 @@ bus.once("prototype:error", () => {
   startButton.textContent = "FÖRSÖK IGEN";
   loadStatus.textContent = "Kontoret gick inte att låsa upp. Försök igen.";
 });
+// A stalled tableau left LADDAR KONTORET… with no other word for minutes (2026-12-09); Slow 3G needs about 10 s.
+window.setTimeout(() => {
+  if (!sceneReady && !loadFailed && !startButton.dataset.stale) loadStatus.textContent = "Det tar längre tid än vanligt. Uppkopplingen verkar seg.";
+}, 15_000);
 bus.on("tooltip:show", (label: string, x: number, y: number) => showTooltip(label, x, y));
 bus.on("tooltip:move", (x: number, y: number) => positionTooltip(x, y));
 bus.on("tooltip:hide", hideTooltip);
