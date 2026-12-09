@@ -524,6 +524,8 @@ input:focus-visible {
   left: max(16px, env(safe-area-inset-left));
   display: grid;
   grid-template-columns: clamp(170px, 16vw, 218px) minmax(0, 1fr);
+  /* An auto row grew past max-height, so on a 360×560 phone answer 3 and Fortsätt sat below the screen, unscrollable. */
+  grid-template-rows: minmax(0, 1fr);
   min-height: 238px;
   max-height: 35vh;
   border: 3px solid #284e70;
@@ -548,7 +550,8 @@ input:focus-visible {
 .dialogue__body {
   position: relative;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  /* The answers keep their height; when the box is too short the whole body scrolls instead of squeezing them. */
+  grid-template-rows: max-content max-content minmax(max-content, 1fr) max-content;
   gap: 5px;
   min-height: 0;
   padding: clamp(14px, 1.6vw, 21px);

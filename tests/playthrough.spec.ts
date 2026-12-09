@@ -224,6 +224,32 @@ test("touch targets: answer buttons are at least 44 px high on phone and short l
   }
 });
 
+test("short phone: a long line scrolls inside the dialogue box, so answer 3 and Fortsätt stay reachable", async ({ page }) => {
+  // 360×560 is a 360×640 phone with browser chrome. The box used to grow past its max-height with nothing to scroll.
+  await page.setViewportSize({ width: 360, height: 560 });
+  await page.goto("/kontoret/");
+  await page.getByRole("button", { name: "STÄMPLA IN" }).click();
+  await page.waitForTimeout(400);
+  const insideBox = (selector: string) => page.evaluate((selector) => {
+    const body = document.querySelector(".dialogue__body")!;
+    body.scrollTop = body.scrollHeight;
+    const box = document.querySelector("#dialogue")!.getBoundingClientRect();
+    const el = document.querySelector(selector)!.getBoundingClientRect();
+    return el.bottom <= box.bottom && box.bottom <= window.innerHeight;
+  }, selector);
+  for (const who of ["liv", "nadja"]) {
+    await page.locator(`[data-hotspot="${who}"]`).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#dialogue-choices button").last()).toBeEnabled();
+    expect(await insideBox("#dialogue-choices button:last-child")).toBe(true);
+    await page.locator("#dialogue-choices button").last().click();
+    await expect(page.locator("#dialogue-close")).toBeVisible();
+    expect(await insideBox("#dialogue-close")).toBe(true);
+    await page.locator("#dialogue-close").click();
+    await page.waitForTimeout(400);
+  }
+});
+
 test("keyboard: hotspot controls drive the whole loop", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/kontoret/");
