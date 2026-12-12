@@ -1,11 +1,15 @@
 ---
-reviewedAt: 2026-12-09
+reviewedAt: 2026-12-12
 currentGoal: "Patrik plays it with sound, reads the 15 answers aloud, runs the LinkedIn Post Inspector, then posts it."
 nextAction: "Patrik plays through once on desktop and once on phone with sound on, rewrites any dilemma text he dislikes in src/data/story.ts, and checks https://www.linkedin.com/post-inspector/ against the live URL and the four archetype URLs (/kontoret/dirigenten/, /diplomaten/, /kaptenen/, /motesbokaren/), then shares once from a real phone."
 status: active
 schemaVersion: 1
 blockers: []
 ---
+
+## Session 2026-12-12, instruktionsstädning (klar)
+
+Bara `AGENTS.md`: läser nu `C:\dev\CLAUDE.md` utan att kräva uppstartssekvensen (den körs aldrig automatiskt), och datumet 2026-08-27 för berättelseslingan är borttaget (tillstånd, inte regel; `STORY.md` beskriver slingan).
 
 **2026-12-09, nattpass 14, tomma lägen och fellägen (gren `natt14/2026-12-09`, worktree `C:\dev\_wt\kontoret-1209h`).** BACKLOG hade inga `[ready-for-agent]`-punkter. Fellägen i headless Chromium mot `vite preview` (port 9714, `fail.mjs`): offline efter laddning till resultat och omstart, offline med ljud på, tableau som aldrig svarar, tableau som avbryts, typsnitt som saknas, JavaScript av. Spelet lagrar inget (inget `localStorage`), så första besöket är alltid tomt läge. Två fynd rättade i `src/main.ts` (BACKLOG): omstart utan uppkoppling gav webbläsarens felsida (nu ny dag i sidan utan omladdning), och en stannad tableau gav inget besked (nu en rad efter 15 s). Två nya Playwright-test faller utan rättelserna i alla tre motorerna. `npm run build` grön, `npm test` 69 av 69 lokalt (det ignorerade `qa/pw9714.config.ts`). Skripten ligger i `C:\Users\patri\AppData\Local\Temp\aifabriken-lanes\natt14-kontoret\` (`fail.mjs`, `look.mjs`). Driftsatt via Pages-workflowet (körning 48315684616 grön, klar 2026-12-09 14:49); live bär samma `index-hwXkhbD0.js` som bygget, `fail.mjs` mot orgutveckling.se/kontoret ger STÄMPLA IN efter omstart offline och raden om seg uppkoppling vid stannad tableau, och `look.mjs` spelar två varv med omstart vid 390×844 och 1440×900 utan konsolfel. Klar.
 
