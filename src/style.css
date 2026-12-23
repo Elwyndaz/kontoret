@@ -460,6 +460,8 @@ input:focus-visible {
   color: var(--cream);
   background: #111522;
   font: 16px/1.4 var(--font-body);
+  /* As tall as the text: at 360 px the last line, the link, was cut. rows is for browsers without it. */
+  field-sizing: content;
   resize: vertical;
 }
 

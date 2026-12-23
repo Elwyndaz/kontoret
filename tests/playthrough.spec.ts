@@ -98,6 +98,10 @@ test("share: a refused clipboard hands over the text instead of doing nothing", 
   await expect(field).toBeFocused();
   await expect(field).toHaveValue(/Mötesbokaren.*\/kontoret\/motesbokaren\/$/);
   expect(await field.evaluate((el: HTMLTextAreaElement) => el.selectionEnd - el.selectionStart === el.value.length)).toBe(true);
+  // The link is the last line: it must not be cut below the field's edge on a narrow phone.
+  await page.setViewportSize({ width: 360, height: 640 });
+  expect(await field.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
+  await page.setViewportSize({ width: 1440, height: 900 });
   // The next result starts without the old text.
   await page.locator("#restart-button").click();
   await play(page, [0, 0, 0, 0, 0], false);
