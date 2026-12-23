@@ -420,6 +420,18 @@ test("keyboard: Space picks the focused answer and then continues", async ({ pag
   await expect(page.locator("#dialogue")).toBeHidden();
 });
 
+test("laptop window: all three answers show without scrolling the dialogue box", async ({ page }) => {
+  // 1536×730 is a 1920×1080 laptop at 125 % scaling with browser chrome: answer 3 sat below the box's edge.
+  await page.setViewportSize({ width: 1536, height: 730 });
+  await page.goto("/kontoret/");
+  await page.getByRole("button", { name: "STÄMPLA IN" }).click();
+  await page.waitForTimeout(400);
+  await page.locator('[data-hotspot="liv"]').focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#dialogue-choices button").last()).toBeEnabled();
+  expect(await page.locator(".dialogue__body").evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(0);
+});
+
 test("400 % zoom: the sound button does not cover the keyboard bar", async ({ page }) => {
   await page.setViewportSize({ width: 422, height: 195 });
   await page.goto("/kontoret/");

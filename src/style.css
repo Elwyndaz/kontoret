@@ -564,7 +564,8 @@ input:focus-visible {
   /* An auto row grew past max-height, so on a 360×560 phone answer 3 and Fortsätt sat below the screen, unscrollable. */
   grid-template-rows: minmax(0, 1fr);
   min-height: 238px;
-  max-height: 35vh;
+  /* The floor is what a line and three answers need: at 35vh alone a laptop window (1536×730) hid answer 3 below the edge. */
+  max-height: max(35vh, 340px);
   border: 3px solid #284e70;
   outline: 2px solid #0b1422;
   color: var(--cream);
