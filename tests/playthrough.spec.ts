@@ -345,6 +345,28 @@ test("slow line: the next speaker's portrait loads during the current talk, so n
   }
 });
 
+test("keyboard: a browser shortcut like Ctrl+1 and a held Enter never pick an answer", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/kontoret/");
+  await page.getByRole("button", { name: "STÄMPLA IN" }).click();
+  await page.waitForTimeout(400);
+  await page.locator('[data-hotspot="liv"]').focus();
+  // Enter goes down once and stays down: every later "down" is an auto-repeat.
+  await page.keyboard.down("Enter");
+  const choices = page.locator("#dialogue-choices button");
+  await expect(choices.first()).toBeFocused();
+  await page.keyboard.down("Enter");
+  await page.waitForTimeout(300);
+  await expect(choices).toHaveCount(3);
+  await page.keyboard.up("Enter");
+  for (const modifier of ["Control", "Meta", "Alt"]) await page.keyboard.press(`${modifier}+1`);
+  await page.waitForTimeout(300);
+  await expect(choices).toHaveCount(3);
+  // A fresh press still picks.
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#dialogue-close")).toBeVisible();
+});
+
 test("keyboard: Space picks the focused answer and then continues", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/kontoret/");

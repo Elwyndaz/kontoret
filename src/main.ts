@@ -171,8 +171,14 @@ hotspotControls.forEach((button) => {
 dialogueClose.addEventListener("click", closeDialogue);
 
 window.addEventListener("keydown", (event) => {
+  // A held Enter or Space repeats: it opened a talk, picked answer 1 and read past the reply in one press.
+  if (event.repeat && (event.key === "Enter" || event.key === " ") && event.target instanceof HTMLButtonElement) {
+    event.preventDefault();
+    return;
+  }
   if (dialogue.hidden) return;
-  if (["1", "2", "3"].includes(event.key)) {
+  // Ctrl+1 (Cmd+1, Alt+1) switches browser tab; it must not pick an answer on the way out.
+  if (["1", "2", "3"].includes(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
     const button = choices.querySelectorAll<HTMLButtonElement>("button")[Number(event.key) - 1];
     button?.click();
   }
