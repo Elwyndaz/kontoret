@@ -80,7 +80,6 @@ startButton.addEventListener("click", () => {
 required<HTMLButtonElement>("#restart-button").addEventListener("click", () => {
   Object.assign(state, createState());
   step = 0;
-  shareImage = null;
   result.hidden = true;
   result.scrollTop = 0;
   hotspotNav.hidden = true;
@@ -98,6 +97,8 @@ let shareImage: File | null = null;
 // Native share sheet where it exists (phones), clipboard everywhere else.
 const sharesNatively = (): boolean => Boolean(navigator.share) && window.matchMedia("(pointer: coarse)").matches;
 const shareButton = required<HTMLButtonElement>("#share-button");
+const shareFallback = required<HTMLElement>("#share-fallback");
+const shareField = required<HTMLTextAreaElement>("#share-text");
 shareButton.addEventListener("click", async () => {
   try {
     if (sharesNatively()) {
@@ -111,8 +112,13 @@ shareButton.addEventListener("click", async () => {
     playCue("confirm");
   } catch (error) {
     // Dismissing the share sheet is a choice. Anything else (clipboard refused or missing, as in some in-app
-    // browsers) used to do nothing at all; the native prompt hands over the text to copy by hand.
-    if (!(error instanceof DOMException && error.name === "AbortError")) window.prompt("Kopiera texten och dela den:", shareText);
+    // browsers) hands over the text to copy by hand. In the page, not window.prompt: a web view can drop prompts unseen.
+    if (error instanceof DOMException && error.name === "AbortError") return;
+    shareField.value = shareText;
+    shareFallback.hidden = false;
+    shareField.focus();
+    shareField.select();
+    shareField.scrollIntoView({ block: "nearest" });
   }
 });
 
@@ -272,6 +278,9 @@ function showResult(): void {
   required<HTMLElement>("#result-research").textContent = archetype.research;
   required<HTMLElement>("#result-reading").textContent = archetype.reading;
   shareText = `Jag blev ${capitalize(archetype.name)} på Kontoret, ett litet spel om första dagen som chef. ${archetype.title}. Vem blir du? ${window.location.origin}${BASE}${slug}/`;
+  const text = shareText;
+  shareImage = null;
+  shareFallback.hidden = true;
   const scores = required<HTMLElement>("#result-scores");
   scores.replaceChildren();
   axes.forEach(([label, line]) => {
@@ -287,7 +296,8 @@ function showResult(): void {
   if (sharesNatively() && "canShare" in navigator) {
     void fetch(`${BASE}assets/og-${slug}.png`)
       .then((response) => (response.ok ? response.blob() : Promise.reject(new Error(String(response.status)))))
-      .then((blob) => { shareImage = new File([blob], "kontoret.png", { type: "image/png" }); })
+      // A slow card from the previous day must not go out with this result.
+      .then((blob) => { if (text === shareText) shareImage = new File([blob], "kontoret.png", { type: "image/png" }); })
       .catch(() => undefined);
   }
   hotspotNav.hidden = true;

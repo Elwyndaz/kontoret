@@ -92,11 +92,16 @@ test("share: a refused clipboard hands over the text instead of doing nothing", 
   });
   await page.setViewportSize({ width: 1440, height: 900 });
   await play(page, [2, 2, 2, 2, 2]);
-  let offered = "";
-  // A modal prompt blocks the click until it is answered, so answer it from the handler.
-  page.once("dialog", (dialog) => { offered = dialog.defaultValue(); void dialog.dismiss(); });
   await page.locator("#share-button").click();
-  await expect.poll(() => offered).toContain("Mötesbokaren");
+  // A field in the page, not window.prompt: an app's built-in browser may drop prompts without showing them.
+  const field = page.getByLabel("Kopiera texten och dela den");
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue(/Mötesbokaren.*\/kontoret\/motesbokaren\/$/);
+  expect(await field.evaluate((el: HTMLTextAreaElement) => el.selectionEnd - el.selectionStart === el.value.length)).toBe(true);
+  // The next result starts without the old text.
+  await page.locator("#restart-button").click();
+  await play(page, [0, 0, 0, 0, 0], false);
+  await expect(field).toBeHidden();
 });
 
 test("typewriter: a tap on the line or Space shows the whole text and the answers at once", async ({ page }) => {
@@ -155,6 +160,34 @@ for (const canShareFiles of [true, false]) {
     await context.close();
   });
 }
+
+test("share on a phone: a card still downloading at restart never goes out with the next result", async ({ browser, baseURL, browserName }) => {
+  const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: browserName !== "firefox", viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", { value: () => true });
+    Object.defineProperty(navigator, "share", { value: (data: ShareData) => {
+      (window as unknown as { shared: unknown }).shared = { text: data.text, files: data.files?.length ?? 0 };
+      return Promise.resolve();
+    } });
+  });
+  let release = (): void => undefined;
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/assets/og-dirigenten.png", async (route) => { await held; await route.continue(); });
+  await page.route("**/assets/og-motesbokaren.png", () => { /* never answers */ });
+  await play(page, [0, 0, 0, 0, 0]);
+  await page.locator("#restart-button").click();
+  const late = page.waitForResponse("**/assets/og-dirigenten.png");
+  release();
+  await (await late).finished();
+  await play(page, [2, 2, 2, 2, 2], false);
+  await page.locator("#share-button").click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shared?: unknown }).shared)).toEqual({
+    text: expect.stringContaining("Mötesbokaren"),
+    files: 0,
+  });
+  await context.close();
+});
 
 test("share pages: each archetype has its own address, preview tags and card, and is still the game", async ({ page }) => {
   const names = { dirigenten: "Dirigenten", diplomaten: "Diplomaten", kaptenen: "Kaptenen", motesbokaren: "Mötesbokaren" };
