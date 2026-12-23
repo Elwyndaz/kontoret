@@ -10,7 +10,7 @@
 - One richly illustrated office as a living tableau. Drag to pan where the viewport crops it.
 - Four colleagues baked into the image. Five dilemmas in fixed order (Liv, Nadja, Göran, Mira, Liv), each with three answers scored on tydlighet, trygghet and delaktighet. Earlier answers change later openers.
 - Result screen with one of four archetypes (Dirigenten, Diplomaten, Kaptenen, Mötesbokaren), one plain sentence per axis (no bars: five choices are not a measurement, and the screen says so), a closing line that reflects what actually happened, one sourced research sentence and one reading pointer. See `STORY.md`.
-- Result can be shared: native share sheet on phones, clipboard elsewhere. The shared link goes to the archetype's own address (`/kontoret/dirigenten/` and so on), a copy of the page with its own Open Graph tags and card `public/assets/og-<archetype>.png`, written by `scripts/share-pages.ts` at the end of the build; the cards are drawn by `npm run og-cards` and committed. On phones the card goes along as a file when `navigator.canShare` allows it. The start page keeps `public/assets/og-card.png`. All cards are 1200×627 PNG (LinkedIn does not render WebP).
+- Result can be shared: native share sheet on phones, clipboard elsewhere. The shared link goes to the archetype's own address (`/kontoret/dirigenten/` and so on), a copy of the page with its own Open Graph tags and card `public/assets/og-<archetype>.png`, written by `scripts/share-pages.ts` at the end of the build; the cards are drawn by `npm run og-cards` and committed. On phones the card goes along as a file when `navigator.canShare` allows it. When sharing or copying fails, the text appears selected in a field under the button (since 2026-12-23). The start page keeps `public/assets/og-card.png`. All cards are 1200×627 PNG (LinkedIn does not render WebP).
 - A tap on the dialogue box or Space shows the rest of a line at once (since 2026-12-03).
 - Muted-by-default CC0 sound, keyboard navigation, reduced motion, responsive framing.
 - Stateless by decision (2026-09-01): nothing is stored between visits. A LinkedIn visitor plays once; remembering a result would only complicate the restart button.
@@ -74,22 +74,24 @@ Premium contemporary pixel art with late-1990s adventure-game memory, Nordic win
 ## Audits
 Read by the cockpit Audits tab. One `- Label: YYYY-MM-DD, result` per check; conventions in elwyn-dash `docs/security.md`.
 - Headers: 2026-09-16, pass, 6 of 6 on orgutveckling.se/kontoret via the zone Transform Rule and HSTS
-- TLS: 2026-09-16, pass, SSL Labs A+ on orgutveckling.se after TLS 1.2 minimum was set today, HSTS present
-- Lighthouse: 2026-09-16, warn, a11y 100, best practices 92 (console errors, label-content mismatch), SEO 100 (mobile, no perf)
+- TLS: 2026-12-23, pass, orgutveckling.se accepts TLS 1.2 and 1.3 and refuses 1.0 and 1.1 (openssl), certificate valid to 2027-02-14, HSTS present; SSL Labs grade not rerun (A+ 2026-09-16)
+- Lighthouse: 2026-12-23, warn, live mobile: a11y 100, best practices 100, performance 99 in 4 of 4 runs with applied throttling (LCP 1,6 to 1,7 s); the default simulated mode swings between 85 and 99 on the same page (LCP 1,9 or 4,3 s); SEO 66 only because of the chosen noindex
 - Markup: 2026-09-16, pass, W3C 0 errors, 19 warnings, 0 broken links
-- npm audit: 2026-11-24, pass, 0 findings (2026-11-17: fail, 4 high via picomatch; the advisory was withdrawn 2026-11-18)
+- npm audit: 2026-12-23, pass, 0 findings
 - Secrets: 2026-09-24, pass, gitleaks 0 findings in 14 commits
 - Actions: 2026-09-24, pass, zizmor 0 high, 0 medium, 0 low
-- WCAG 2.2 AA: 2026-11-25, warn, axe 4.14.0 0 violations on orgutveckling.se/kontoret in intro, scene, dialogue, answer and result at 390 and 1440, and on the 404 page; manual keyboard pass not done
+- WCAG 2.2 AA: 2026-12-23, warn, live: axe 4.14.0 0 violations in intro, scene, toast, all talks, answers, result and share field at 393, 1280 and 844x390; contrast measured on rendered pixels, 414 of 414 texts pass, lowest 4,97:1; whole game by scripted keyboard with visible focus; screen reader not tested
 - Performance: 2026-11-25, pass, live at 390 px with 4x CPU and Slow 4G: start button ready 3,9 s (was 4,46), LCP 1,47 s (was 1,43), CLS 0; at 1440 LCP 0,22 to 0,33 s; 595 kB per session (was 656); hashed assets max-age=14400, not immutable
 - UX: 2026-11-24, warn, 6 of 6 script checks pass (local preview, --interact), screenshot review at 390 and 1440 done; open: no progress shown across the five talks (Goal-Gradient)
-- Headers (automated): 2026-10-27, pass, 6 of 6 on orgutveckling.se/kontoret, Observatory B+ on orgutveckling.se
-- Secrets (automated): 2026-10-06, pass, 2 targets; 0 failed, 0 blocked; evidence C:/dev/aifabriken/.runs/audits/2026-10-06-batch-a/kontoret.json
-- Actions (automated): 2026-10-06, pass, zizmor 0 high, 0 medium, 0 low; evidence C:/dev/aifabriken/.runs/audits/2026-10-06-batch-a/kontoret.json
-- Markup (automated): 2026-10-06, pass, 1 targets; 0 failed, 0 blocked; evidence C:/dev/aifabriken/.runs/audits/2026-10-06-batch-a2/kontoret.json
-- WCAG 2.2 AA (automated): 2026-10-06, blocked, 1 targets; 0 failed, 1 blocked; evidence C:/dev/aifabriken/.runs/audits/2026-10-06-batch-a2/kontoret.json
+- Headers (automated): 2026-12-23, pass, 6 of 6 on orgutveckling.se/kontoret
+- Secrets (automated): 2026-12-23, pass, 2 targets; 0 failed, 0 blocked
+- Actions (automated): 2026-12-23, pass, zizmor 0 high, 0 medium, 0 low
+- Markup (automated): 2026-12-23, pass, 1 targets; 0 failed, 0 blocked
+- WCAG 2.2 AA (automated): 2026-12-23, blocked, axe 4.14.0 0 violations; contrast on 9 nodes over the image needs review, measured in the WCAG 2.2 AA row
 - OG image: 2026-10-25, pass, 1200x627 PNG, https://orgutveckling.se/kontoret/assets/og-card.png
 - Database: 2026-10-25, none, static site
-- OWASP Top 10: 2026-10-30, warn, code review (Mistral Large, medium and high checked by Claude), no live probe; 0 high, 1 medium: zone CSP allows script-src unsafe-inline, no injection sink found
+- OWASP Top 10: 2026-12-23, warn, the one medium from the 2026-10-30 code review is closed: the live CSP has no unsafe-inline in script-src (curl); the review itself not rerun
 - Dependabot: 2026-10-29, pass, 0 open alerts
-- Mutation: 2026-11-24, Stryker OfficeScene.ts 99,59 % (not measured before, no unit tests), 241 mutants, 1 equivalent survivor (line 89, moved flag set again on line 91); story.ts 97,67 % (2026-11-04); main.ts not measured (DOM glue, covered by Playwright)
+- Mutation: 2026-12-23, Stryker OfficeScene.ts 96,80 % (250 mutants, 8 survivors), story.ts 97,96 % (49 mutants, 1 survivor); all 9 survivors read and judged to have no visible effect (vertical framing at zoom 1 is always clamped, a guard the caller already has, clearTimeout(null)); main.ts not measured (DOM glue, covered by Playwright)
+- Git history: 2026-12-23, warn, public repo, 101 commits: no phone numbers, personal numbers or addresses in the content (pattern search); 23 commits carry a private email address as author, and the owner's first name and Windows user path are in the docs
+- ZAP baseline: 2026-12-23, n/a, static site on GitHub Pages with no server, cookies or forms; headers, TLS and markup have their own rows

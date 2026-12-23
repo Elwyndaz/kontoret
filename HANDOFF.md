@@ -1,11 +1,13 @@
 ---
-reviewedAt: 2026-12-12
+reviewedAt: 2026-12-23
 currentGoal: "Patrik plays it with sound, reads the 15 answers aloud, runs the LinkedIn Post Inspector, then posts it."
 nextAction: "Patrik plays through once on desktop and once on phone with sound on, rewrites any dilemma text he dislikes in src/data/story.ts, and checks https://www.linkedin.com/post-inspector/ against the live URL and the four archetype URLs (/kontoret/dirigenten/, /diplomaten/, /kaptenen/, /motesbokaren/), then shares once from a real phone."
 status: active
 schemaVersion: 1
 blockers: []
 ---
+
+**2026-12-23, kvotbatch omgång 2 (gren `kvot2/2026-12-23`, worktree `C:\dev\_wt\kontoret-1223c`, klar).** De fyra godkända förslagen var redan byggda; ett avvek från förslagstexten och är nu färdigt: nekad delning ger ett markerat textfält i sidan i stället för `window.prompt` (8dfcbf69c27d2a9b). En bugg rättad på samma ställe: kortet från förra varvet kunde följa med nästa resultat (BACKLOG). Båda har test som faller utan ändringen i alla tre motorerna. vite 8.4.5, @playwright/test 1.66.1 och pixelify-sans 5.3.1; typescript 7.1 inte provad. `npm run build` grön, `npm test` 72 av 72 lokalt och grön i CI. Driftsatt (körning 51222788093); live bär samma `index-CdBzTf8e.js` som bygget, och `look.mjs` spelar hela spelet med tangentbord mot orgutveckling.se/kontoret vid 393, 1280 och 844×390 utan fynd eller konsolfel. Auditraderna i CONTEXT.md är ommätta. Inte gjort: Search Console (MCP-servern svarade inte på 30 minuter) och internet.nl. Skripten ligger i `C:\Users\patri\AppData\Local\Temp\aifabriken-lanes\kvot2-kontoret\` (`look.mjs` axe, kontrast, tangentbord; `lh.mjs` och `lcp.mjs` Lighthouse).
 
 **2026-12-12, session instruktionsstädning (main, klar).** Bara `AGENTS.md`: läser nu `C:\dev\CLAUDE.md` utan att kräva uppstartssekvensen (den körs aldrig automatiskt), och datumet 2026-08-27 för berättelseslingan är borttaget (tillstånd, inte regel; `STORY.md` beskriver slingan).
 
@@ -56,7 +58,7 @@ Portraits: four head-and-shoulders images (`portrait-liv/nadja/goran/mira.webp`,
 
 Audio: CC0 ambience (Freesound 327497) and Kenney cues. Muted by default. Nobody has listened to the ambience in the build yet.
 
-Verification: `npm run build` runs `tsc`, `scripts/balance.ts` (all 243 paths, every archetype reachable, Mötesbokaren 10 to 40 %) and Vite; `npm test` runs the Playwright suite in `tests/playthrough.spec.ts` (21 tests) against `vite preview` in Chromium, WebKit (iPhone 13) and Firefox and the Pages workflow runs both before deploying. JS bundle 21 kB. After the Phaser removal, real-mouse Playwright runs covered tooltip, look-at zoom and return, all five dialogues to a result, drag-pan that does not open a dialogue, and taps at 1440×900, 390×844 and 844×390. Playwright playthroughs (2026-09-01, via the Playwright MCP against `vite preview`, driving the keyboard hotspot buttons with focus + Enter because the canvas intercepts mouse clicks on them) completed all five dilemmas and reached the result on desktop 1440×900 (picks 1,2,3,1,2 → Dirigenten) and portrait 390×844 (picks 3,3,3,3,3 → Mötesbokaren) with no page errors. Headless throttles `setInterval`, so playthrough tests emulate `prefers-reduced-motion`; that path had a real bug (camera framing never applied) which is fixed.
+Verification: `npm run build` runs `tsc`, `scripts/balance.ts` (all 243 paths, every archetype reachable, Mötesbokaren 10 to 40 %) and Vite; `npm test` runs the Playwright suite in `tests/playthrough.spec.ts` (24 tests) against `vite preview` in Chromium, WebKit (iPhone 13) and Firefox and the Pages workflow runs both before deploying. JS bundle 21 kB. After the Phaser removal, real-mouse Playwright runs covered tooltip, look-at zoom and return, all five dialogues to a result, drag-pan that does not open a dialogue, and taps at 1440×900, 390×844 and 844×390. Playwright playthroughs (2026-09-01, via the Playwright MCP against `vite preview`, driving the keyboard hotspot buttons with focus + Enter because the canvas intercepts mouse clicks on them) completed all five dilemmas and reached the result on desktop 1440×900 (picks 1,2,3,1,2 → Dirigenten) and portrait 390×844 (picks 3,3,3,3,3 → Mötesbokaren) with no page errors. Headless throttles `setInterval`, so playthrough tests emulate `prefers-reduced-motion`; that path had a real bug (camera framing never applied) which is fixed.
 
 Research lines and one reading pointer per archetype verified 2026-09-01 (source table in `STORY.md`). Result screen has a share button (clipboard on desktop, share sheet on touch) and the page carries OG tags with `public/assets/og-card.png` for LinkedIn previews. Stateless by decision. The `Next` backlog is empty apart from Patrik's own Post Inspector check.
 
