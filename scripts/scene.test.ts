@@ -25,7 +25,8 @@ class FakeEl {
   classes(): string[] { return this.className.split(" ").filter(Boolean); }
   append(...els: FakeEl[]): void { this.children.push(...els); }
   addEventListener(type: string, fn: Listener): void { this.listeners.set(type, [...(this.listeners.get(type) ?? []), fn]); }
-  fire(type: string, event: Record<string, unknown> = {}): void { this.listeners.get(type)?.forEach((fn) => fn(event)); }
+  // One finger or the main mouse button, unless the test says otherwise.
+  fire(type: string, event: Record<string, unknown> = {}): void { this.listeners.get(type)?.forEach((fn) => fn({ isPrimary: true, button: 0, ...event })); }
 }
 
 let decodeResult: Promise<void> = Promise.resolve();
@@ -255,6 +256,36 @@ test("a mouse released outside the room ends the drag at the next move with no b
   assert.equal(world.classList.contains("is-dragging"), false);
   root.fire("pointermove", { clientX: 10, clientY: 100, buttons: 1 });
   assert.deepEqual(camera(), released);
+});
+
+test("a second finger neither moves the room, ends the drag nor taps a hotspot", () => {
+  const { root, bus, world, hotspots, camera, events } = setup(390, 844);
+  bus.emit("prototype:start");
+  root.fire("pointerdown", { clientX: 100, clientY: 100 });
+  root.fire("pointerdown", { clientX: 300, clientY: 100, isPrimary: false });
+  const before = camera();
+  root.fire("pointermove", { clientX: 305, clientY: 100, isPrimary: false });
+  assert.deepEqual(camera(), before);
+  root.fire("pointermove", { clientX: 120, clientY: 100 });
+  near(camera().tx, before.tx + 20);
+  const count = events.length;
+  hotspots[0].fire("pointerup", { isPrimary: false });
+  root.fire("pointerup", { isPrimary: false });
+  root.fire("pointercancel", { isPrimary: false });
+  assert.equal(world.classList.contains("is-dragging"), true);
+  hotspots[0].fire("pointerup");
+  assert.equal(events.length, count);
+});
+
+test("a right click neither opens a talk nor starts a drag", () => {
+  const { root, bus, world, hotspots, events } = setup(390, 844);
+  bus.emit("prototype:start");
+  const count = events.length;
+  root.fire("pointerdown", { clientX: 100, clientY: 100, button: 2 });
+  hotspots[0].fire("pointerup", { button: 2 });
+  assert.equal(events.length, count);
+  root.fire("pointermove", { clientX: 200, clientY: 100, button: -1 });
+  assert.equal(world.classList.contains("is-dragging"), false);
 });
 
 test("a diagonal drag counts its length, not one axis", () => {

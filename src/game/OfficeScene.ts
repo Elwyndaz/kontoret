@@ -78,13 +78,14 @@ export class OfficeScene {
     root.append(this.world);
 
     root.addEventListener("pointerdown", (event) => {
-      if (!this.started || this.dialogueOpen) return;
+      // One finger or the main button: a second finger made the room jump between the two, a right click opened a talk.
+      if (!event.isPrimary || event.button !== 0 || !this.started || this.dialogueOpen) return;
       // No pointer capture: it would retarget pointerup away from the hotspot under the finger.
       this.drag = { x: event.clientX, y: event.clientY, moved: false };
     });
     // Portrait crops the room, so a drag pans it. Taps stay taps via the moved flag.
     root.addEventListener("pointermove", (event) => {
-      if (!this.drag) return;
+      if (!this.drag || !event.isPrimary) return;
       // A mouse released outside the room (sound toggle, outside the window) sends its pointerup elsewhere,
       // so the room followed the bare mouse afterwards. No button held means the drag is over.
       if (event.buttons === 0) return endDrag();
@@ -100,8 +101,9 @@ export class OfficeScene {
       this.drag = null;
       this.world.classList.remove("is-dragging");
     };
-    root.addEventListener("pointerup", endDrag);
-    root.addEventListener("pointercancel", endDrag);
+    const release = (event: PointerEvent) => { if (event.isPrimary) endDrag(); };
+    root.addEventListener("pointerup", release);
+    root.addEventListener("pointercancel", release);
 
     // The root's own size, not window resize: WebKit can run this module before the stylesheet applies, so the first
     // measurement is of an unstyled root about 18 px high; the observer fires again when the CSS lands, and on rotation.
@@ -145,8 +147,8 @@ export class OfficeScene {
         this.focusRing.classList.remove("is-visible");
         this.bus.emit("tooltip:hide");
       });
-      zone.addEventListener("pointerup", () => {
-        if (this.started && !this.dialogueOpen && !this.drag?.moved) spec.action();
+      zone.addEventListener("pointerup", (event) => {
+        if (event.isPrimary && event.button === 0 && this.started && !this.dialogueOpen && !this.drag?.moved) spec.action();
       });
       this.world.append(zone);
     });
