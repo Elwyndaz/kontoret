@@ -490,6 +490,36 @@ test("sound: the button works on the result too, where it sat under the overlay 
   await expect(toggle).toHaveText("LJUD AV");
 });
 
+test("sound: it can be muted in the middle of a talk, by pointer and by keyboard", async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/kontoret/");
+  await page.getByRole("button", { name: "STÄMPLA IN" }).click();
+  await page.waitForTimeout(400);
+  const toggle = page.locator("#sound-toggle");
+  await toggle.click();
+  await page.locator('[data-hotspot="liv"]').focus();
+  await page.keyboard.press("Enter");
+  const choices = page.locator("#dialogue-choices button");
+  await expect(choices.first()).toBeFocused();
+  await toggle.click({ timeout: 3000 });
+  await expect(toggle).toHaveText("LJUD AV");
+  // Safari's Tab skips buttons unless the user turns that on, so the round trip is checked in the other two.
+  if (browserName !== "webkit") {
+    await choices.last().focus();
+    await page.keyboard.press("Tab");
+    await expect(toggle).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(toggle).toHaveText("LJUD PÅ");
+    await page.keyboard.press("Tab");
+    await expect(choices.first()).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(toggle).toBeFocused();
+  }
+  // The number keys still answer from there.
+  await page.keyboard.press("2");
+  await expect(page.locator("#dialogue-close")).toBeFocused();
+});
+
 test("load: no console errors or warnings under the production CSP, no muted audio download, and the sound button's name contains its visible text", async ({ page, browserName }) => {
   const messages: string[] = [];
   page.on("console", (message) => { if (["error", "warning"].includes(message.type())) messages.push(message.text().slice(0, 160)); });

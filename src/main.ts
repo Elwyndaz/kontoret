@@ -215,7 +215,6 @@ function openDilemma(): void {
   if (next) new Image().src = portraitUrl(next.speaker);
   dialogue.hidden = false;
   dialogueClose.hidden = true;
-  soundToggle.disabled = true;
   hotspotControls.forEach((button) => { button.disabled = true; });
   choices.replaceChildren();
   inputLocked = true;
@@ -267,7 +266,6 @@ function closeDialogue(): void {
   choices.replaceChildren();
   speakerLine.textContent = "";
   speakerAnnouncement.textContent = "";
-  soundToggle.disabled = false;
   hotspotControls.forEach((button) => { button.disabled = false; });
   bus.emit("dialogue:closed");
   playCue("close");
@@ -348,12 +346,10 @@ dialogue.addEventListener("keydown", (event) => {
   if (focusable.length === 0) return;
   const first = focusable[0];
   const last = focusable[focusable.length - 1];
-  if (event.shiftKey && document.activeElement === first) {
+  // Both ends lead to the sound button, the one control outside the box that works during a talk; Tab goes on to answer 1.
+  if (document.activeElement === (event.shiftKey ? first : last)) {
     event.preventDefault();
-    last.focus();
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault();
-    first.focus();
+    soundToggle.focus();
   }
 });
 
