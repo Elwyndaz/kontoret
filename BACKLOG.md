@@ -52,6 +52,8 @@
 - [x] (rättad 2026-12-23, `kvot3/2026-12-23`) `[P3]` Verktygstipset "Titta på kaffemaskinen" klipptes till "Titta" vid högerkanten (slutade på 1431 av 1280 px). Nytt Playwright-test faller utan rättelsen.
 - [x] (rättad 2026-12-23, `kvot3/2026-12-23`) `[P2]` På resultatet gick ljudet inte att stänga av: LJUD PÅ syntes men låg under överlägget vid 1280, 393 och 844×390, medan slingan fortsatte. Knappen ligger nu överst på intro och resultat. Nytt test faller i alla tre motorerna utan rättelsen.
 - [P2] Text som säger emot spelaren, väntar på Patrik: den som utser en beställare i sista samtalet men blir Mötesbokaren (23 av 243 vägar, till exempel val 3, 3, 3, 1, 1) får läsa "Samsyn har tre beställare. Alla tre känner sig lyssnade på, ingen av dem vet av vem." Förslag för de vägarna: "Samsyn fick en beställare klockan 15:50. Det var dagens enda besked." i stället för de två meningarna. Slutmeningen "Ingenting blev bestämt heller." behöver då också bytas.
+- [x] (rättad 2026-12-23, `kvot5/2026-12-23`, commit c2ddcaf) `[P3]` Fältet som visas när delningen nekas klippte sista raden, alltså länken, vid 360 px (154 px text i 132 px fält, även vid 320 och 667×320). Infört samma dag (a286c6a). Nu är fältet lika högt som texten. Det skärpta Playwright-testet faller i Chromium och WebKit utan rättelsen (i Firefox får texten plats ändå).
+- [x] (rättad 2026-12-23, `kvot5/2026-12-23`, commit 3f15607) `[P3]` Vid 400 % zoom (422×195) låg LJUD AV över "Prata med Mira" i tangentbordsraden. Infört samma dag när ljudknappen lyftes över resultatet (2e67a82); versionen före hade raden överst. Nu ligger knappen överst bara på intro och resultat. Nytt test faller i alla tre motorerna utan rättelsen.
 
 ## Production polish
 
