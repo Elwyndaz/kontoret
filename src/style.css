@@ -209,9 +209,9 @@ input:focus-visible {
   mix-blend-mode: multiply;
 }
 
+/* No z-index here: it would trap the sound button under the intro and the result, where the loop keeps playing. */
 .topbar {
   position: absolute;
-  z-index: 90;
   top: max(16px, env(safe-area-inset-top));
   right: max(18px, env(safe-area-inset-right));
   left: max(18px, env(safe-area-inset-left));
@@ -222,6 +222,8 @@ input:focus-visible {
 }
 
 .topbar__label {
+  position: relative;
+  z-index: 90;
   /* Sits on the tableau itself: the same plate as the sound button keeps it above 4.5:1 on any pixel. */
   padding: 5px 8px;
   color: var(--cream);
@@ -241,6 +243,8 @@ input:focus-visible {
 }
 
 .icon-button {
+  position: relative;
+  z-index: 101;
   /* min-, not fixed: at 200 % text LJUD AV wrapped out of a 46 px box. */
   min-width: 88px;
   min-height: 46px;
@@ -253,6 +257,11 @@ input:focus-visible {
   pointer-events: auto;
   cursor: pointer;
   box-shadow: 4px 4px 0 rgb(8 10 17 / 45%);
+}
+
+/* The result scrolls under the button on a short phone: solid, or its text shines through the label. */
+#game-shell:has(#result:not([hidden])) .icon-button {
+  background: var(--ink);
 }
 
 @media (hover: hover) {

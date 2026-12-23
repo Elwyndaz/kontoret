@@ -446,6 +446,16 @@ test("short viewports: the result screen scrolls so share, restart and the cours
   }
 });
 
+test("sound: the button works on the result too, where it sat under the overlay and the loop could not be turned off", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await play(page, [0, 0, 0, 0, 0]);
+  const toggle = page.locator("#sound-toggle");
+  await toggle.click({ timeout: 3000 });
+  await expect(toggle).toHaveText("LJUD PÅ");
+  await toggle.click({ timeout: 3000 });
+  await expect(toggle).toHaveText("LJUD AV");
+});
+
 test("load: no console errors or warnings under the production CSP, no muted audio download, and the sound button's name contains its visible text", async ({ page, browserName }) => {
   const messages: string[] = [];
   page.on("console", (message) => { if (["error", "warning"].includes(message.type())) messages.push(message.text().slice(0, 160)); });
@@ -459,7 +469,6 @@ test("load: no console errors or warnings under the production CSP, no muted aud
   expect(messages).toEqual([]);
   // Sound is off by default, so the ambience loop must not be fetched before the player turns it on.
   expect(audio).toEqual([]);
-  // The intro covers the top bar until the game starts.
   await page.getByRole("button", { name: "STÄMPLA IN" }).click();
   await expect(page.locator("#intro")).toBeHidden();
   const toggle = page.locator("#sound-toggle");
