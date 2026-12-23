@@ -250,9 +250,12 @@ function selectChoice(choice: Choice): void {
   window.setTimeout(() => {
     choices.replaceChildren();
     typeText(choice.response, () => {
-      dialogueClose.hidden = false;
-      dialogueClose.focus({ preventScroll: true });
-      inputLocked = false;
+      // Same pause as the answers get: Fortsätt appears where answer 3 was, so a double tap closed the talk unread.
+      window.setTimeout(() => {
+        dialogueClose.hidden = false;
+        dialogueClose.focus({ preventScroll: true });
+        inputLocked = false;
+      }, 220);
     });
   }, reducedMotion ? 0 : 320);
 }

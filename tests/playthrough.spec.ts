@@ -135,6 +135,27 @@ test("typewriter: a tap on the line or Space shows the whole text and the answer
   await expect(page.locator("#dialogue")).toBeVisible();
 });
 
+test("double tap: a second tap where answer 3 was does not close the talk before the reply is read", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/kontoret/");
+  await page.getByRole("button", { name: "STÄMPLA IN" }).click();
+  await page.waitForTimeout(400);
+  await page.locator('[data-hotspot="liv"]').focus();
+  await page.keyboard.press("Enter");
+  const third = page.locator("#dialogue-choices button").nth(2);
+  await expect(third).toBeEnabled();
+  const box = (await third.boundingBox())!;
+  // In the page, one task after the reply is drawn: a mouse round trip from the test is not reliably quicker than 220 ms.
+  await page.evaluate(([x, y]) => new Promise<void>((done) => {
+    const tap = () => (document.elementFromPoint(x, y) as HTMLElement).click();
+    new MutationObserver((_, observer) => { observer.disconnect(); setTimeout(() => { tap(); done(); }, 30); })
+      .observe(document.querySelector("#speaker-announcement")!, { childList: true });
+    tap();
+  }), [box.x + box.width - 40, box.y + box.height / 2]);
+  await expect(page.locator("#dialogue-close")).toBeVisible();
+  await expect(page.locator("#speaker-line")).toContainText("tänker igenom");
+});
+
 for (const canShareFiles of [true, false]) {
   test(`share on a phone: the share sheet gets the text ${canShareFiles ? "and the card image" : "alone when files cannot be shared"}`, async ({ browser, baseURL, browserName }) => {
     // Firefox has no isMobile; hasTouch alone gives it the coarse pointer the share sheet path checks for.
