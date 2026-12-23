@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { applyChoice, createState, dilemmas, evaluate, openerFor } from "../src/data/story";
 
 // Hotspot order mirrors the specs in src/game/OfficeScene.ts.
 const HOTSPOTS = ["liv", "nadja", "goran", "mira", "clock", "coffee", "posters"];
@@ -106,6 +107,67 @@ test("share: a refused clipboard hands over the text instead of doing nothing", 
   await page.locator("#restart-button").click();
   await play(page, [0, 0, 0, 0, 0], false);
   await expect(field).toBeHidden();
+});
+
+test("share on a phone: closing the share sheet is a choice, so no copy field appears", async ({ browser, baseURL, browserName }) => {
+  const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: browserName !== "firefox", viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: () => {
+      (window as unknown as { asked: boolean }).asked = true;
+      return Promise.reject(new DOMException("closed", "AbortError"));
+    } });
+  });
+  await play(page, [0, 0, 0, 0, 0]);
+  await page.locator("#share-button").click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { asked?: boolean }).asked)).toBe(true);
+  await page.waitForTimeout(100);
+  await expect(page.locator("#share-fallback")).toBeHidden();
+  await context.close();
+});
+
+test("missing tableau: the intro says so and FÖRSÖK IGEN loads the game", async ({ page }) => {
+  await page.route("**/office-tableau.webp", (route) => route.abort());
+  await page.goto("/kontoret/");
+  const start = page.locator("#start-button");
+  await expect(start).toHaveText("FÖRSÖK IGEN");
+  await expect(page.locator("#load-status")).toContainText("gick inte att låsa upp");
+  await page.unroute("**/office-tableau.webp");
+  await start.click();
+  await expect(page.getByRole("button", { name: "STÄMPLA IN" })).toBeEnabled();
+});
+
+test("story on screen: a colleague out of turn does not use up a talk, and lines and result follow the answers given", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/kontoret/");
+  await page.getByRole("button", { name: "STÄMPLA IN" }).click();
+  await page.waitForTimeout(400);
+  await hotspot(page, "nadja").click();
+  await expect(page.locator("#hint")).toContainText("Nadja ·");
+  await expect(page.locator("#dialogue")).toBeHidden();
+  const state = createState();
+  // These picks swap later openers: a booked meeting, the newsletter sent as is, Göran overruled.
+  for (const [i, pick] of [2, 2, 2, 0, 1].entries()) {
+    const dilemma = dilemmas[i];
+    await hotspot(page, dilemma.speaker).click();
+    await expect(page.locator("#speaker-line")).toHaveText(openerFor(dilemma, state));
+    const choice = dilemma.choices[pick];
+    const button = page.locator("#dialogue-choices button").nth(pick);
+    await expect(button).toContainText(choice.prompt);
+    await button.click();
+    applyChoice(state, choice);
+    await expect(page.locator("#speaker-line")).toHaveText(choice.response);
+    await page.locator("#dialogue-close").click();
+    await page.waitForTimeout(700);
+  }
+  const { archetype, summary, axes } = evaluate(state);
+  await expect(page.locator("#result-name")).toHaveText(archetype.name);
+  await expect(page.locator("#result-title")).toHaveText(archetype.title);
+  await expect(page.locator("#result-summary")).toHaveText(summary);
+  await expect(page.locator("#result-cost")).toHaveText(archetype.cost);
+  await expect(page.locator("#result-research")).toHaveText(archetype.research);
+  await expect(page.locator("#result-reading")).toHaveText(archetype.reading);
+  await expect(page.locator("#result-scores li")).toHaveText(axes.map(([label, line]) => label + line));
 });
 
 test("typewriter: a tap on the line or Space shows the whole text and the answers at once", async ({ page }) => {
