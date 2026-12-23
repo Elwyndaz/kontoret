@@ -232,6 +232,19 @@ test("share pages: each archetype has its own address, preview tags and card, an
   }
 });
 
+test("tooltip: the coffee machine's label stays inside the right edge", async ({ page, isMobile }) => {
+  test.skip(isMobile, "no hover on a phone");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/kontoret/");
+  await page.getByRole("button", { name: "STÄMPLA IN" }).click();
+  await page.waitForTimeout(400);
+  await hotspot(page, "coffee").hover();
+  const tooltip = page.locator("#tooltip");
+  await expect(tooltip).toHaveText("Titta på kaffemaskinen");
+  const box = (await tooltip.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(1280);
+});
+
 test("phone portrait: a drag pans without opening a dialogue, then a tap still works", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/kontoret/");

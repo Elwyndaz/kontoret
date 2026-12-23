@@ -399,7 +399,9 @@ function showTooltip(label: string, x: number, y: number): void {
 }
 
 function positionTooltip(x: number, y: number): void {
-  tooltip.style.setProperty("--tooltip-x", `${x}px`);
+  // Beside the coffee machine the label ran out of the right edge ("Titta"); 14 px is the offset in the CSS.
+  const left = Math.min(x, window.innerWidth - tooltip.offsetWidth - 14 - 8);
+  tooltip.style.setProperty("--tooltip-x", `${left}px`);
   tooltip.style.setProperty("--tooltip-y", `${y}px`);
 }
 
