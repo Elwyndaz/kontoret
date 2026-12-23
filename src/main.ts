@@ -412,6 +412,9 @@ ambience.loop = true;
 ambience.volume = 0.45;
 ambience.preload = "none";
 
+// A phone keeps playing the loop after the player has gone back to LinkedIn or locked the screen.
+document.addEventListener("visibilitychange", () => setAmbience(soundEnabled && !document.hidden));
+
 function playCue(name: Cue): void {
   if (!soundEnabled) return;
   const cue = new Audio(`${BASE}assets/audio/${name}.ogg`);

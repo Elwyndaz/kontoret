@@ -520,6 +520,26 @@ test("sound: it can be muted in the middle of a talk, by pointer and by keyboard
   await expect(page.locator("#dialogue-close")).toBeFocused();
 });
 
+test("sound: the office goes quiet when the page is hidden and comes back only if the sound is on", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { calls: string[] };
+    w.calls = [];
+    HTMLMediaElement.prototype.play = function () { if (this.loop) w.calls.push("play"); return Promise.resolve(); };
+    HTMLMediaElement.prototype.pause = function () { if (this.loop) w.calls.push("pause"); };
+  });
+  await page.goto("/kontoret/");
+  const setHidden = (hidden: boolean) => page.evaluate((hidden) => {
+    Object.defineProperty(document, "hidden", { value: hidden, configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    return (window as unknown as { calls: string[] }).calls.splice(0);
+  }, hidden);
+  await setHidden(true);
+  expect(await setHidden(false)).not.toContain("play");
+  await page.locator("#sound-toggle").click();
+  expect(await setHidden(true)).toEqual(["play", "pause"]);
+  expect(await setHidden(false)).toEqual(["play"]);
+});
+
 test("load: no console errors or warnings under the production CSP, no muted audio download, and the sound button's name contains its visible text", async ({ page, browserName }) => {
   const messages: string[] = [];
   page.on("console", (message) => { if (["error", "warning"].includes(message.type())) messages.push(message.text().slice(0, 160)); });
