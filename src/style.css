@@ -244,7 +244,7 @@ input:focus-visible {
 
 .icon-button {
   position: relative;
-  z-index: 101;
+  z-index: 90;
   /* min-, not fixed: at 200 % text LJUD AV wrapped out of a 46 px box. */
   min-width: 88px;
   min-height: 46px;
@@ -257,6 +257,11 @@ input:focus-visible {
   pointer-events: auto;
   cursor: pointer;
   box-shadow: 4px 4px 0 rgb(8 10 17 / 45%);
+}
+
+/* Above the intro and the result only: at 400 % zoom it covered the keyboard bar's "Prata med Mira" in the room. */
+#game-shell:has(.intro:not([hidden])) .icon-button {
+  z-index: 101;
 }
 
 /* The result scrolls under the button on a short phone: solid, or its text shines through the label. */

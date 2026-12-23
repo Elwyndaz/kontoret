@@ -420,6 +420,24 @@ test("keyboard: Space picks the focused answer and then continues", async ({ pag
   await expect(page.locator("#dialogue")).toBeHidden();
 });
 
+test("400 % zoom: the sound button does not cover the keyboard bar", async ({ page }) => {
+  await page.setViewportSize({ width: 422, height: 195 });
+  await page.goto("/kontoret/");
+  await page.getByRole("button", { name: "STÄMPLA IN" }).click();
+  await page.waitForTimeout(400);
+  const mira = page.locator('[data-hotspot="mira"]');
+  await mira.focus();
+  await page.waitForTimeout(200);
+  // The corner of the button that sits under LJUD AV.
+  expect(await mira.evaluate((el) => {
+    const own = el.getBoundingClientRect();
+    const sound = document.querySelector("#sound-toggle")!.getBoundingClientRect();
+    const x = (Math.max(own.left, sound.left) + Math.min(own.right, sound.right)) / 2;
+    const y = (Math.max(own.top, sound.top) + Math.min(own.bottom, sound.bottom)) / 2;
+    return document.elementFromPoint(x, y) === el;
+  })).toBe(true);
+});
+
 test("short viewports: the result screen scrolls so share, restart and the course link stay reachable", async ({ page, isMobile }) => {
   for (const viewport of [{ width: 844, height: 390 }, { width: 390, height: 700 }]) {
     await page.setViewportSize(viewport);
