@@ -18,9 +18,9 @@ Open `http://127.0.0.1:4173/kontoret/`.
 
 The room is a single tableau image derived from the accepted concept
 (`art/concepts/office-dialogue-concept.png`) with the UI and the walking
-character edited out. Phaser 4.2.1 provides camera framing, hotspot zones and
-small light effects. Dialogue, character selection, mute, and keyboard
-interaction are semantic HTML over the canvas so Swedish text stays crisp.
+character edited out. The room is plain DOM: a CSS transform is the camera, seven
+absolutely positioned elements are the hotspots. Dialogue, mute and keyboard
+interaction are semantic HTML on top.
 
 There is no walking character. The player is first person; clicking a colleague
 or object frames it with the camera and opens the dialogue or a look line.
@@ -28,10 +28,10 @@ or object frames it with the camera and opens the dialogue or a look line.
 ## Boundary
 
 Included: one room, seven hotspots, five dilemmas with consequences, three-axis
-scoring, four result archetypes, responsive framing, mute, keyboard controls,
-reduced motion.
+scoring, four result archetypes with a reading pointer and a share button,
+responsive framing, mute, keyboard controls, reduced motion.
 
-Excluded so far: shareable result card, reading suggestions, persistence.
+Excluded by decision: persistence (see `CONTEXT.md`).
 
 ## Asset credits
 

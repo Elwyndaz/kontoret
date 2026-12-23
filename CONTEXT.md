@@ -90,7 +90,7 @@ Read by the cockpit Audits tab. One `- Label: YYYY-MM-DD, result` per check; con
 - WCAG 2.2 AA (automated): 2026-12-23, blocked, axe 4.14.0 0 violations; contrast on 9 nodes over the image needs review, measured in the WCAG 2.2 AA row
 - OG image: 2026-10-25, pass, 1200x627 PNG, https://orgutveckling.se/kontoret/assets/og-card.png
 - Database: 2026-10-25, none, static site
-- OWASP Top 10: 2026-12-23, warn, the one medium from the 2026-10-30 code review is closed: the live CSP has no unsafe-inline in script-src (curl); the review itself not rerun
+- OWASP Top 10: 2026-12-23, pass, all source, build scripts and the workflow read: no login, server, storage or user input; innerHTML only gets constants from the repo; live CSP (curl) allows no inline script and matches the copy in vite.config.ts; npm audit 0; checkout without persisted credentials, Pages rights only in the deploy job. No server logs exist to review (static on GitHub Pages)
 - Dependabot: 2026-10-29, pass, 0 open alerts
 - Mutation: 2026-12-23, Stryker OfficeScene.ts 96,80 % (250 mutants, 8 survivors), story.ts 97,96 % (49 mutants, 1 survivor); all 9 survivors read and judged to have no visible effect (vertical framing at zoom 1 is always clamped, a guard the caller already has, clearTimeout(null)); main.ts not measured (DOM glue, covered by Playwright)
 - Git history: 2026-12-23, warn, public repo, 101 commits: no phone numbers, personal numbers or addresses in the content (pattern search); 23 commits carry a private email address as author, and the owner's first name and Windows user path are in the docs
