@@ -23,7 +23,7 @@ test("createState starts at zero with no tags, and every call is a fresh object"
 
 test("applyChoice adds the tag and every effect, and leaves other axes alone", () => {
   const s = createState();
-  const choice: Choice = { prompt: "", response: "", effects: { tydlighet: 1, trygghet: -1 }, tag: "t1" };
+  const choice: Choice = { prompt: "", response: "", effects: { tydlighet: 1, trygghet: -1 }, tag: "t1", reaction: "doc" };
   applyChoice(s, choice);
   applyChoice(s, choice);
   assert.deepEqual(s.scores, { tydlighet: 2, trygghet: -2, delaktighet: 0 });

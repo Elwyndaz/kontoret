@@ -7,11 +7,15 @@ export interface StoryState {
   tags: Set<string>;
 }
 
+// The pixel bubble a colleague shows for the rest of the day. It illustrates the reply, never a verdict (STORY.md).
+export type ReactionId = "doc" | "bulb" | "calendar" | "hourglass" | "question" | "heart" | "speech" | "headphones" | "envelope" | "dots" | "check" | "zzz";
+
 export interface Choice {
   prompt: string;
   response: string;
   effects: Partial<Scores>;
   tag: string;
+  reaction: ReactionId;
 }
 
 export interface Dilemma {
@@ -40,18 +44,21 @@ export const dilemmas: Dilemma[] = [
         response: "Ingen har frågat det på åtta månader. Jag skickar dig SLUTLIG_8_ny_NY2 så du har något att peka på.",
         effects: { tydlighet: 1 },
         tag: "owner",
+        reaction: "doc",
       },
       {
         prompt: "Vad skulle du göra om det var ditt beslut?",
         response: "Jag skulle välja en. Vilken som helst. Men jag är inte chef, och det har alla tre påpekat.",
         effects: { trygghet: 1, delaktighet: 1 },
         tag: "ask",
+        reaction: "bulb",
       },
       {
         prompt: "Ska vi boka ett möte och reda ut det?",
         response: "Jag vill att du tänker igenom vad du just gjorde.",
         effects: { tydlighet: -1, delaktighet: 1 },
         tag: "meeting",
+        reaction: "calendar",
       },
     ],
   },
@@ -70,18 +77,21 @@ export const dilemmas: Dilemma[] = [
         response: "Vänta? Vi har inte väntat sedan 2023. Men okej. Jag sparar det som utkast. Bredvid de andra sex.",
         effects: { tydlighet: 1, delaktighet: -1 },
         tag: "hold",
+        reaction: "hourglass",
       },
       {
         prompt: "Skicka, men skriv vad som faktiskt är oklart just nu.",
         response: "Skriva att det är oklart. I ett nyhetsbrev. Jag kollar om mallen tillåter det.",
         effects: { trygghet: 1, delaktighet: 1 },
         tag: "honest",
+        reaction: "question",
       },
       {
         prompt: "Kör. Det är bra att visa fart första dagen.",
         response: "Älskar det. Jag lägger till ett citat från dig. Jag hittar på något, du kan godkänna i efterhand.",
         effects: { tydlighet: -1 },
         tag: "spin",
+        reaction: "heart",
       },
     ],
   },
@@ -100,18 +110,21 @@ export const dilemmas: Dilemma[] = [
         response: "Före mötet. Det är nytt. Ge mig tjugo minuter och en whiteboard som ingen fotograferar.",
         effects: { trygghet: 1, delaktighet: 1 },
         tag: "listen",
+        reaction: "speech",
       },
       {
         prompt: "Skriv ner det i ett PM så tar jag det uppåt.",
         response: "Jag har ett PM. Det heter PM_grund_v3. Ingen har öppnat det. Men visst, jag skickar det igen.",
         effects: { tydlighet: 1, trygghet: -1 },
         tag: "pm",
+        reaction: "doc",
       },
       {
         prompt: "Vi kör på beslutet. Det är inte läge att riva upp nu.",
         response: "Förstår. Jag sätter på hörlurarna igen.",
         effects: { tydlighet: 1, trygghet: -1, delaktighet: -1 },
         tag: "push",
+        reaction: "headphones",
       },
     ],
   },
@@ -130,18 +143,21 @@ export const dilemmas: Dilemma[] = [
         response: "Det är första gången någon sagt 'jag vet inte' på det här kontoret utan att blinka. Jag vidarebefordrar. Ordagrant.",
         effects: { trygghet: 1, tydlighet: 1 },
         tag: "open",
+        reaction: "envelope",
       },
       {
         prompt: "Det är inget beslutat. Ni behöver inte oroa er.",
         response: "'Inget beslutat' är exakt vad förra chefen sa. Tre veckor före omorganisationen. Jag lägger till det i tråden.",
         effects: { trygghet: -1 },
         tag: "soothe",
+        reaction: "dots",
       },
       {
         prompt: "Vad skulle behöva vara sant för att det skulle kännas okej?",
         response: "Att någon frågade oss innan. Så det där du gör nu. Fortsätt, så försöker jag att inte bli misstänksam.",
         effects: { delaktighet: 1, trygghet: 1, tydlighet: -1 },
         tag: "explore",
+        reaction: "bulb",
       },
     ],
   },
@@ -161,18 +177,21 @@ export const dilemmas: Dilemma[] = [
         response: "En beställare. Jag har väntat på den meningen sedan mars. Jag byter filnamn till SLUTLIG.",
         effects: { tydlighet: 1, delaktighet: -1 },
         tag: "decide",
+        reaction: "check",
       },
       {
         prompt: "Vi tre och ni två sätter oss i morgon och landar det tillsammans.",
         response: "Tillsammans. Okej. Jag bokar rummet, du bokar personerna. Om det blir tre beställare även efter det så säger jag upp mig.",
         effects: { delaktighet: 1, trygghet: 1 },
         tag: "together",
+        reaction: "calendar",
       },
       {
         prompt: "Vi låter det ligga till strategidagen.",
         response: "Strategidagen är i november. Det är ett ja till alla tre. Jag skapar en mapp som heter SLUTLIG_9.",
         effects: { tydlighet: -1 },
         tag: "postpone",
+        reaction: "zzz",
       },
     ],
   },

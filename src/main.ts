@@ -79,6 +79,7 @@ startButton.addEventListener("click", () => {
 // A fresh day in the page, not a reload: offline a reload landed on the browser's error page (2026-12-09).
 required<HTMLButtonElement>("#restart-button").addEventListener("click", () => {
   Object.assign(state, createState());
+  bus.emit("reaction:clear");
   step = 0;
   result.hidden = true;
   result.scrollTop = 0;
@@ -145,6 +146,7 @@ bus.once("prototype:ready", () => {
   // Warm the cache for the first two portraits once the tableau is in. A <link rel="preload"> raced the tableau
   // and logged "preloaded but not used" warnings, because the portraits are only drawn when a dialogue opens.
   dilemmas.slice(0, 2).forEach(({ speaker }) => { new Image().src = portraitUrl(speaker); });
+  new Image().src = `${BASE}assets/reactions.svg`;
 });
 bus.once("prototype:error", () => {
   loadFailed = true;
@@ -248,6 +250,7 @@ function selectChoice(choice: Choice): void {
 
   window.setTimeout(() => {
     choices.replaceChildren();
+    bus.emit("reaction:show", dilemmas[step].speaker, choice.reaction);
     typeText(choice.response, () => {
       // Same pause as the answers get: Fortsätt appears where answer 3 was, so a double tap closed the talk unread.
       window.setTimeout(() => {

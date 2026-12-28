@@ -125,6 +125,29 @@ input:focus-visible {
   animation: guide-pulse 1800ms ease-in-out infinite;
 }
 
+/* A colleague's answer to the player's choice, one cell of the sprite; it stays in the room until the day restarts. */
+.reaction {
+  position: absolute;
+  display: none;
+  width: 60px;
+  height: 60px;
+  background: url("/assets/reactions.svg") 0 0 / 960px 60px no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  /* Grows out of the tail, which points at the head. */
+  transform-origin: 15px 100%;
+}
+
+.reaction.is-visible {
+  display: block;
+  animation: reaction-pop 200ms steps(4) both;
+}
+
+.reaction--liv { top: 239px; left: 1068px; }
+.reaction--nadja { top: 105px; left: 1370px; }
+.reaction--goran { top: 226px; left: 199px; }
+.reaction--mira { top: 149px; left: 300px; }
+
 /* Same three light sources the Phaser scene drew: window, Liv's monitor, the coffee machine's lamp. */
 .glow {
   pointer-events: none;
@@ -159,6 +182,10 @@ input:focus-visible {
   background: #e7a84a;
   opacity: 0.55;
   animation: glow-coffee 5800ms steps(1) infinite;
+}
+
+@keyframes reaction-pop {
+  from { transform: scale(0); }
 }
 
 @keyframes guide-pulse {

@@ -104,7 +104,7 @@ test("Bus: on and emit pass every argument, once fires once, off removes, unknow
   bus.emit("missing");
 });
 
-test("builds the world: tableau image, three glows, two rings and seven centre-anchored hotspots", () => {
+test("builds the world: tableau image, three glows, two rings, four hidden bubbles and seven centre-anchored hotspots", () => {
   const { root, world, hotspots, ring } = setup(1672, 941);
   assert.equal(root.children.length, 1);
   assert.equal(world.className, "world");
@@ -119,6 +119,7 @@ test("builds the world: tableau image, three glows, two rings and seven centre-a
   assert.deepEqual(world.children.slice(1, 4).map((el) => el.className), ["glow glow--window", "glow glow--monitor", "glow glow--coffee"]);
   assert.equal(ring("focus").className, "ring ring--focus");
   assert.equal(ring("guide").className, "ring ring--guide");
+  assert.deepEqual(world.children.slice(6, 10).map((el) => el.className), ["liv", "nadja", "goran", "mira"].map((id) => `reaction reaction--${id}`));
   assert.equal(hotspots.length, 7);
   // Liv: x 1020, y 455, 190 × 320, so the top-left corner sits half a size up and left.
   assert.deepEqual(box(hotspots[0]), ["925px", "295px", "190px", "320px"]);
@@ -477,4 +478,20 @@ test("closing a dialogue frees the hotspots again and, in portrait, centres the 
   near(camera().tx, 195 - 836 * (844 / 941));
   hotspots[1].fire("pointerup");
   assert.deepEqual(events.at(-1), ["colleague:click", "nadja"]);
+});
+
+test("reactions: an answer shows its icon on that colleague only, a second one replaces it, clear hides all", () => {
+  const { bus, world } = setup(2000, 941);
+  const bubble = (id: string) => world.children.find((el) => el.className.includes(`reaction--${id}`))!;
+  const shown = () => ["liv", "nadja", "goran", "mira"].filter((id) => bubble(id).classList.contains("is-visible"));
+  bus.emit("reaction:show", "liv", "bulb");
+  assert.deepEqual(shown(), ["liv"]);
+  assert.equal(bubble("liv").style.backgroundPositionX, "-80px");
+  bus.emit("reaction:show", "goran", "headphones");
+  bus.emit("reaction:show", "liv", "zzz");
+  assert.deepEqual(shown(), ["liv", "goran"]);
+  assert.equal(bubble("liv").style.backgroundPositionX, "-880px");
+  assert.equal(bubble("goran").style.backgroundPositionX, "-560px");
+  bus.emit("reaction:clear");
+  assert.deepEqual(shown(), []);
 });

@@ -1,8 +1,13 @@
-import type { SpeakerId } from "../data/story";
+import type { ReactionId, SpeakerId } from "../data/story";
 
 const WORLD_WIDTH = 1672;
 const WORLD_HEIGHT = 941;
 const PAN_MS = 520;
+
+// Column of each bubble in public/assets/reactions.svg, 80 world px apart.
+const REACTION_COLUMN: Record<ReactionId, number> = {
+  doc: 0, bulb: 1, calendar: 2, hourglass: 3, question: 4, heart: 5, speech: 6, headphones: 7, envelope: 8, dots: 9, check: 10, zzz: 11,
+};
 
 export type HotspotId = SpeakerId | "clock" | "coffee" | "posters";
 
@@ -43,6 +48,7 @@ export class OfficeScene {
   private focusRing = document.createElement("i");
   private guideRing = document.createElement("i");
   private specs = new Map<HotspotId, HotspotSpec>();
+  private reactions = new Map<SpeakerId, HTMLElement>();
   private started = false;
   private dialogueOpen = false;
   private reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -73,6 +79,12 @@ export class OfficeScene {
     this.focusRing.className = "ring ring--focus";
     this.guideRing.className = "ring ring--guide";
     this.world.append(this.focusRing, this.guideRing);
+    for (const id of ["liv", "nadja", "goran", "mira"] as const) {
+      const bubble = document.createElement("i");
+      bubble.className = `reaction reaction--${id}`;
+      this.reactions.set(id, bubble);
+      this.world.append(bubble);
+    }
 
     this.createHotspots();
     root.append(this.world);
@@ -114,6 +126,8 @@ export class OfficeScene {
     bus.on("dialogue:start", (id: SpeakerId) => this.startDialogue(id));
     bus.on("dialogue:closed", () => this.onDialogueClosed());
     bus.on("guide:hotspot", (id: SpeakerId) => this.guide(id));
+    bus.on("reaction:show", (id: SpeakerId, reaction: ReactionId) => this.showReaction(id, reaction));
+    bus.on("reaction:clear", () => this.reactions.forEach((bubble) => bubble.classList.remove("is-visible")));
     bus.on("hotspot:activate", (id: HotspotId) => this.activateHotspot(id));
 
     img.decode().then(() => bus.emit("prototype:ready"), () => bus.emit("prototype:error"));
@@ -166,6 +180,14 @@ export class OfficeScene {
     place(this.guideRing, spec, 12);
     this.guideRing.classList.add("is-visible");
     this.frameOn(spec.x, spec.y, 1);
+  }
+
+  private showReaction(id: SpeakerId, reaction: ReactionId): void {
+    const bubble = this.reactions.get(id)!;
+    bubble.style.backgroundPositionX = `${-80 * REACTION_COLUMN[reaction]}px`;
+    bubble.classList.remove("is-visible");
+    void bubble.offsetWidth; // forces a reflow, so Liv's second bubble pops in like her first
+    bubble.classList.add("is-visible");
   }
 
   private startDialogue(id: SpeakerId): void {

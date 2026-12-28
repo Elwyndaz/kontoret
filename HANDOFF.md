@@ -1,11 +1,13 @@
 ---
-reviewedAt: 2026-12-23
+reviewedAt: 2026-12-29
 currentGoal: "Patrik plays it with sound, reads the 15 answers aloud, runs the LinkedIn Post Inspector, then posts it."
 nextAction: "Patrik plays through once on desktop and once on phone with sound on, rewrites any dilemma text he dislikes in src/data/story.ts, and checks https://www.linkedin.com/post-inspector/ against the live URL and the four archetype URLs (/kontoret/dirigenten/, /diplomaten/, /kaptenen/, /motesbokaren/), then shares once from a real phone."
 status: active
 schemaVersion: 1
 blockers: []
 ---
+
+**2026-12-29, reaktioner i rummet (gren `forska/2026-12-29`, worktree `C:\dev\_wt\kontoret-1229c`, klar).** Kollegan du svarat får en pixelbubbla vid huvudet som sitter kvar till STÄMPLA IN IGEN (BACKLOG). Ikonen per svar är fältet `reaction` i `src/data/story.ts`, platsen per kollega fyra rader i `src/style.css`, bubblorna en handritad sprite, `public/assets/reactions.svg`. Spriten saknar hash i namnet och cachas 4 h: byt filnamn om den ritas om. Inga texter ändrade. Radintervallet i `stryker.config.json` följer med (267 till 292); Stryker är inte omkört. `npm run build` och hela Playwright-sviten gröna i Chromium, WebKit och Firefox (ett överhoppat: hovring på telefon). Sett på skärmdumpar vid 393×852, 844×390, 1280×800 och 1440×900. Skripten ligger i `C:\Users\patri\AppData\Local\Temp\aifabriken-lanes\forska-kontoret\` (`look.mjs` hela spelet, `edge.mjs` och `hit.mjs` kantfall, `sprite.py` ritar spriten).
 
 **2026-12-23, kvotbatch omgång 4, spelat som en användare (gren `kvot4/2026-12-23`, worktree `C:\dev\_wt\kontoret-1223t`, klar).** Hela spelet med rörelse och ljud på vid 393×852 och 844×390 med tryck och 1280×800 och 640×400 (200 % zoom) med mus, plus mätning av dialogrutan i 26 fönsterstorlekar med tangentbord. Tre fel rättade med test som faller utan rättelsen (BACKLOG): svar 3 dolt i ett laptopfönster, ljudet gick inte att stänga av under ett samtal, och kontorsljudet fortsatte när sidan doldes. Tre nya test för tidigare oskyddad koppling mellan `story.ts` och skärmen. `npm run build` grön, hela Playwright-sviten grön i Chromium, WebKit och Firefox (ett överhoppat: hovring på telefon). Inget Agent-verktyg fanns, så diffen är bara omläst av samma session och väntar på en senare granskning. Offline och seg lina är inte omkörda för hand; de har egna test sedan tidigare. Skripten ligger i `C:\Users\patri\AppData\Local\Temp\aifabriken-lanes\kvot4-kontoret\` (`play.mjs` hela spelet, `clip.mjs` dialogrutans höjd).
 

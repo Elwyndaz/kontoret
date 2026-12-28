@@ -60,6 +60,15 @@
 - [x] (tillagt 2026-12-23, `kvot4/2026-12-23`, commit 8ff4767) Test för kod som inget test skyddade: FÖRSÖK IGEN efter en misslyckad tableau, stängt delningsark visar inget kopieringsfält, en kollega som inte är på tur förbrukar inget samtal, och varje replik och resultattext på skärmen är den som `story.ts` ger för valen. Vart och ett sett falla med koden trasig.
 - [P3] Sett 2026-12-23, inte rättat: vid 568×320 (liten telefon liggande) ligger svar 3 till 43 px under rutans kant och nås genom att rulla i rutan. Rutan hålls medvetet till två tredjedelar av höjden där.
 
+## Reaktioner i rummet 2026-12-29
+
+- [x] (byggd 2026-12-29, `forska/2026-12-29`) Kontoret reagerar på svaren: när kollegan svarar poppar en pixelbubbla upp vid huvudet (hörlurar, kalender, kuvert och så vidare) och sitter kvar resten av dagen. Förut såg rummet likadant ut hela dagen. Tre nya Playwright-test (1440×900, 390×844, 844×390) faller utan ändringen och fällde även en första placering där Livs bubbla låg under LJUD AV. Kontrollerat i Chromium: rätt antal bubblor efter dubbelklick på svaret, vridning mitt i samtalet, forced colors, spelet går till resultatet utan spriten, och drag som börjar på en bubbla panorerar.
+- [P3] needs-triage: smaken i bubblorna (Patrik). Passar de tolv ikonerna tonen, är någon fel för sitt svar, och ska de sitta kvar hela dagen (som nu) eller försvinna när samtalet stängs?
+- [P3] needs-triage: låt ljuset i rummet gå från kall morgon till kvällslampor över de fem samtalen, som en färgton ovanpå samma bild. Billigt och stämningsfullt, men säger inget om spelarens val, och bilden är redan målad i skymning.
+- [P3] needs-triage: "Samtal 2 av 5" i hinten. Samma förslag som UX-granskningen 2026-11-24 under Next, avgörs där.
+- [P3] needs-triage: en rad på resultatet om hur många av de 243 vägarna som leder till arketypen. Kräver ingen server, men syns först i slutet och kan läsas som en andel av riktiga spelare.
+- [P3] needs-triage: dagens fem ikoner som en rad i delningstexten. Bara om bubblorna uppskattas, och den syns först i slutet.
+
 ## Production polish
 
 - Nothing queued.

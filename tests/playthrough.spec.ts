@@ -690,3 +690,55 @@ test("slow stylesheet: no false stale deploy, and the room still fills the scree
   });
   expect(zoom).toBeCloseTo(want, 2);
 });
+
+// Left to right in public/assets/reactions.svg, 80 px apart.
+const SPRITE = ["doc", "bulb", "calendar", "hourglass", "question", "heart", "speech", "headphones", "envelope", "dots", "check", "zzz"];
+
+for (const [width, height] of [[1440, 900], [390, 844], [844, 390]]) {
+  test(`reactions at ${width}x${height}: each answer leaves a bubble by the colleague's head until the day restarts`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/kontoret/");
+    await page.getByRole("button", { name: "STÄMPLA IN" }).click();
+    await page.waitForTimeout(400);
+    const visible = page.locator(".reaction.is-visible");
+    const expectIcon = async (speaker: string, reaction: string) => {
+      const bubble = page.locator(`.reaction--${speaker}`);
+      await expect(bubble).toBeVisible();
+      await expect(bubble).toHaveCSS("background-position", `${-80 * SPRITE.indexOf(reaction)}px 0px`);
+    };
+    // A colleague out of turn answers with an aside, not a bubble.
+    await page.locator('[data-hotspot="nadja"]').focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#hint")).toContainText("Nadja ·");
+    await expect(visible).toHaveCount(0);
+    const latest = new Map<string, string>();
+    for (const [i, pick] of [2, 2, 2, 2, 0].entries()) {
+      const { speaker, choices } = dilemmas[i];
+      await hotspot(page, speaker).click();
+      const button = page.locator("#dialogue-choices button").nth(pick);
+      await expect(button).toBeEnabled();
+      await button.click();
+      latest.set(speaker, choices[pick].reaction);
+      await expectIcon(speaker, choices[pick].reaction);
+      await expect(visible).toHaveCount(latest.size);
+      // In the part of the room the player sees: inside the screen, above the dialogue box, clear of the top bar.
+      const bubble = (await page.locator(`.reaction--${speaker}`).boundingBox())!;
+      const box = (await page.locator("#dialogue").boundingBox())!;
+      expect(bubble.x).toBeGreaterThanOrEqual(0);
+      expect(bubble.y).toBeGreaterThanOrEqual(0);
+      expect(bubble.x + bubble.width).toBeLessThanOrEqual(width);
+      expect(bubble.y + bubble.height).toBeLessThanOrEqual(box.y);
+      for (const control of [".topbar__label", "#sound-toggle"]) {
+        const c = (await page.locator(control).boundingBox())!;
+        const overlaps = bubble.x < c.x + c.width && bubble.x + bubble.width > c.x && bubble.y < c.y + c.height && bubble.y + bubble.height > c.y;
+        expect(overlaps, `${speaker}'s bubble under ${control}`).toBe(false);
+      }
+      await page.locator("#dialogue-close").click();
+      await expect(page.locator("#dialogue")).toBeHidden();
+    }
+    expect(latest.size).toBe(4);
+    for (const [speaker, reaction] of latest) await expectIcon(speaker, reaction);
+    await page.locator("#restart-button").click();
+    await expect(visible).toHaveCount(0);
+  });
+}

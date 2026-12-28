@@ -34,6 +34,16 @@ Varje svar sätter en tagg. Senare öppningsrepliker byts ut om en tagg finns (`
 - Pratade med beställarna (eller bokade möte) → Livs sista öppning speglar det.
 - Arketypens sammanfattning får en avslutande mening efter samma princip (`summaryIf`): Dirigenten säger bara "Göran tog av sig hörlurarna" om du faktiskt lyssnade på honom, Kaptenen nämner hörlurarna bara om du körde över honom, Mötesbokaren nämner mötet bara om du bokade det.
 
+Varje svar syns dessutom i rummet: kollegan får en liten pratbubbla med en ikon som sitter kvar resten av dagen. Ikonen illustrerar repliken och är aldrig ett omdöme, så alla bubblor har samma färger.
+
+| Samtal | Svar 1 | Svar 2 | Svar 3 |
+|---|---|---|---|
+| Liv 08:12 | dokument | glödlampa | kalender |
+| Nadja | timglas | frågetecken | hjärta |
+| Göran | pratbubbla | dokument | hörlurar |
+| Mira | kuvert | tre punkter | glödlampa |
+| Liv 15:50 | bock | kalender | zzz |
+
 Det är medvetet tunt: en variant per samtal räcker för att spelaren ska känna att kontoret minns.
 
 ## Arketyper

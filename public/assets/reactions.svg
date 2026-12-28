@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="60" viewBox="0 0 240 15" shape-rendering="crispEdges">
+  <!-- Twelve bubbles, 15 x 15 pixels each, one every 20; the order is REACTION_COLUMN in src/game/OfficeScene.ts. -->
+  <defs>
+    <g id="b">
+      <path fill="#111522" d="M1 0h13v1h1v11h-1v1H7v1H5v1H3v-2H1v-1H0V1h1z"/>
+      <path fill="#f2e7c7" d="M1 1h13v11H6v1H4v-1H1z"/>
+    </g>
+  </defs>
+  <use href="#b" x="0"/>
+  <path id="doc" fill="#111522" d="M4 2h5v1h-5zM4 3h1v1h-1zM7 3h1v1h-1zM9 3h1v1h-1zM4 4h1v1h-1zM7 4h4v1h-4zM4 5h1v1h-1zM10 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM4 7h1v1h-1zM10 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM4 10h7v1h-7z"/>
+  <use href="#b" x="20"/>
+  <path id="bulb" fill="#111522" d="M23 2h1v1h-1zM26 2h3v1h-3zM31 2h1v1h-1zM25 3h1v1h-1zM29 3h1v1h-1zM24 4h1v1h-1zM30 4h1v1h-1zM24 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM24 6h1v1h-1zM30 6h1v1h-1zM25 7h1v1h-1zM29 7h1v1h-1zM26 8h3v1h-3zM26 10h3v1h-3z"/>
+  <use href="#b" x="40"/>
+  <path id="calendar" fill="#111522" d="M44 2h1v1h-1zM50 2h1v1h-1zM43 3h9v1h-9zM43 4h9v1h-9zM43 5h1v1h-1zM51 5h1v1h-1zM43 6h1v1h-1zM45 6h1v1h-1zM47 6h1v1h-1zM49 6h1v1h-1zM51 6h1v1h-1zM43 7h1v1h-1zM51 7h1v1h-1zM43 8h1v1h-1zM45 8h1v1h-1zM47 8h1v1h-1zM49 8h1v1h-1zM51 8h1v1h-1zM43 9h1v1h-1zM51 9h1v1h-1zM43 10h9v1h-9z"/>
+  <use href="#b" x="60"/>
+  <path id="hourglass" fill="#111522" d="M64 2h7v1h-7zM65 3h1v1h-1zM69 3h1v1h-1zM65 4h5v1h-5zM66 5h3v1h-3zM67 6h1v1h-1zM66 7h1v1h-1zM68 7h1v1h-1zM65 8h1v1h-1zM67 8h1v1h-1zM69 8h1v1h-1zM65 9h5v1h-5zM64 10h7v1h-7z"/>
+  <use href="#b" x="80"/>
+  <path id="question" fill="#111522" d="M85 2h4v1h-4zM84 3h2v1h-2zM88 3h2v1h-2zM88 4h2v1h-2zM87 5h2v1h-2zM86 6h2v1h-2zM86 7h2v1h-2zM86 9h2v1h-2zM86 10h2v1h-2z"/>
+  <use href="#b" x="100"/>
+  <path id="heart" fill="#111522" d="M104 3h2v1h-2zM109 3h2v1h-2zM103 4h4v1h-4zM108 4h4v1h-4zM103 5h9v1h-9zM103 6h9v1h-9zM104 7h7v1h-7zM105 8h5v1h-5zM106 9h3v1h-3zM107 10h1v1h-1z"/>
+  <use href="#b" x="120"/>
+  <path id="speech" fill="#111522" d="M123 2h9v1h-9zM122 3h11v1h-11zM122 4h2v1h-2zM131 4h2v1h-2zM122 5h11v1h-11zM122 6h2v1h-2zM129 6h4v1h-4zM122 7h11v1h-11zM123 8h9v1h-9zM124 9h2v1h-2zM124 10h1v1h-1z"/>
+  <use href="#b" x="140"/>
+  <path id="headphones" fill="#111522" d="M145 2h5v1h-5zM144 3h1v1h-1zM150 3h1v1h-1zM143 4h1v1h-1zM151 4h1v1h-1zM143 5h1v1h-1zM151 5h1v1h-1zM142 6h3v1h-3zM150 6h3v1h-3zM142 7h3v1h-3zM150 7h3v1h-3zM142 8h3v1h-3zM150 8h3v1h-3zM142 9h3v1h-3zM150 9h3v1h-3zM143 10h1v1h-1zM151 10h1v1h-1z"/>
+  <use href="#b" x="160"/>
+  <path id="envelope" fill="#111522" d="M162 3h11v1h-11zM162 4h2v1h-2zM171 4h2v1h-2zM162 5h1v1h-1zM164 5h1v1h-1zM170 5h1v1h-1zM172 5h1v1h-1zM162 6h1v1h-1zM165 6h1v1h-1zM169 6h1v1h-1zM172 6h1v1h-1zM162 7h1v1h-1zM166 7h1v1h-1zM168 7h1v1h-1zM172 7h1v1h-1zM162 8h1v1h-1zM167 8h1v1h-1zM172 8h1v1h-1zM162 9h1v1h-1zM172 9h1v1h-1zM162 10h11v1h-11z"/>
+  <use href="#b" x="180"/>
+  <path id="dots" fill="#111522" d="M182 6h2v1h-2zM186 6h2v1h-2zM190 6h2v1h-2zM182 7h2v1h-2zM186 7h2v1h-2zM190 7h2v1h-2z"/>
+  <use href="#b" x="200"/>
+  <path id="check" fill="#111522" d="M210 3h2v1h-2zM209 4h3v1h-3zM203 5h1v1h-1zM208 5h3v1h-3zM203 6h2v1h-2zM207 6h3v1h-3zM203 7h7v1h-7zM204 8h5v1h-5zM205 9h3v1h-3zM206 10h1v1h-1z"/>
+  <use href="#b" x="220"/>
+  <path id="zzz" fill="#111522" d="M229 2h4v1h-4zM231 3h1v1h-1zM230 4h1v1h-1zM222 5h6v1h-6zM229 5h4v1h-4zM226 6h2v1h-2zM225 7h2v1h-2zM224 8h2v1h-2zM223 9h2v1h-2zM222 10h6v1h-6z"/>
+</svg>
