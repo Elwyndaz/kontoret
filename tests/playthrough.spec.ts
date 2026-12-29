@@ -357,6 +357,23 @@ test("phone: name, title, office picture and DELA RESULTAT fit on the first scre
   }
 });
 
+test("second day: the result opens at the top again, with the name and the picture in view", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 660 });
+  await play(page, [0, 0, 0, 0, 0]);
+  // STÄMPLA IN IGEN is at the bottom, so the click scrolls the result there.
+  await page.locator("#restart-button").click();
+  await play(page, [2, 2, 2, 2, 2], false);
+  await expect(page.locator("#result-name")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#result-room")).toBeInViewport({ ratio: 1 });
+});
+
+test("office picture: blocked web fonts change its lettering, not whether it exists", async ({ page }) => {
+  await page.route(/\.woff2?$/, (route) => route.abort());
+  await play(page, [0, 0, 0, 0, 0]);
+  await pictureReady(page);
+  await expect(page.locator("#result-room")).toBeVisible();
+});
+
 test("share pages: each archetype has its own address, preview tags and card, and is still the game", async ({ page }) => {
   const names = { dirigenten: "Dirigenten", diplomaten: "Diplomaten", kaptenen: "Kaptenen", motesbokaren: "Mötesbokaren" };
   for (const [slug, name] of Object.entries(names)) {

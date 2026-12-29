@@ -83,7 +83,6 @@ required<HTMLButtonElement>("#restart-button").addEventListener("click", () => {
   clearCard();
   step = 0;
   result.hidden = true;
-  result.scrollTop = 0;
   hotspotNav.hidden = true;
   sceneSummary.hidden = true;
   playerLabel.hidden = true;
@@ -312,6 +311,8 @@ function showResult(): void {
   hotspotNav.hidden = true;
   dismissHint();
   result.hidden = false;
+  // After it shows: a hidden element ignores scrollTop, and yesterday's position came back with the result.
+  result.scrollTop = 0;
   required<HTMLElement>("#result-name").focus({ preventScroll: true });
   playCue("open");
 }
@@ -331,15 +332,16 @@ async function drawCard({ name, title }: Archetype): Promise<void> {
   cardFrame.hidden = false;
   // Canvas cannot turn off Pixelify Sans' ligatures everywhere: keep "fi" out of these lines (see style.css).
   const lines: Array<[text: string, font: string, color: string, y: number]> = [
-    ["MIN FÖRSTA DAG SOM CHEF", '400 24px "Pixelify Sans"', "#f2b94b", 452],
-    [name, '600 84px "Pixelify Sans"', "#f2e7c7", 526],
-    [title.toLocaleUpperCase("sv-SE"), '400 26px "Pixelify Sans"', "#f2b94b", 570],
-    ["Vilken chef blir du? orgutveckling.se/kontoret", '400 24px "Pixelify Sans"', "#69d2c7", 606],
+    ["MIN FÖRSTA DAG SOM CHEF", '400 24px "Pixelify Sans", monospace', "#f2b94b", 452],
+    [name, '600 84px "Pixelify Sans", monospace', "#f2e7c7", 526],
+    [title.toLocaleUpperCase("sv-SE"), '400 26px "Pixelify Sans", monospace', "#f2b94b", 570],
+    ["Vilken chef blir du? orgutveckling.se/kontoret", '400 24px "Pixelify Sans", monospace', "#69d2c7", 606],
   ];
   try {
     const ctx = card.getContext("2d");
     if (!ctx) throw new Error("no canvas");
-    await Promise.all(lines.map(([text, font]) => document.fonts.load(font, text)));
+    // Settled, not all: where web fonts are blocked the picture is drawn in the fallback font.
+    await Promise.allSettled(lines.map(([text, font]) => document.fonts.load(font, text)));
     if (id !== cardId) return;
     scene.drawRoom(ctx, bubbleSprite);
     const shade = ctx.createLinearGradient(0, 330, 0, card.height);
