@@ -28,7 +28,8 @@ or object frames it with the camera and opens the dialogue or a look line.
 ## Boundary
 
 Included: one room, seven hotspots, five dilemmas with consequences, three-axis
-scoring, four result archetypes with a reading pointer and a share button,
+scoring, four result archetypes with a reading pointer, a share button and a
+picture of the office to share,
 responsive framing, mute, keyboard controls, reduced motion.
 
 Excluded by decision: persistence (see `CONTEXT.md`).

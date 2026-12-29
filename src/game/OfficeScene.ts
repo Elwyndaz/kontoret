@@ -3,8 +3,10 @@ import type { ReactionId, SpeakerId } from "../data/story";
 const WORLD_WIDTH = 1672;
 const WORLD_HEIGHT = 941;
 const PAN_MS = 520;
+// A shared picture is seen about 360 px wide in a feed, so its bubbles are drawn larger than in the room.
+const CARD_BUBBLE = 1.5;
 
-// Column of each bubble in public/assets/reactions.svg, 80 world px apart.
+// Column of each bubble in public/assets/reactions-2.svg, 80 world px apart.
 const REACTION_COLUMN: Record<ReactionId, number> = {
   doc: 0, bulb: 1, calendar: 2, hourglass: 3, question: 4, heart: 5, speech: 6, headphones: 7, envelope: 8, dots: 9, check: 10, zzz: 11,
 };
@@ -45,6 +47,7 @@ export class Bus {
 // colleagues are baked into the tableau, so hotspots and framing are the only staging left in code.
 export class OfficeScene {
   private world = document.createElement("div");
+  private tableau = new Image();
   private focusRing = document.createElement("i");
   private guideRing = document.createElement("i");
   private specs = new Map<HotspotId, HotspotSpec>();
@@ -64,7 +67,7 @@ export class OfficeScene {
 
   constructor(private root: HTMLElement, private bus: Bus, base: string) {
     this.world.className = "world";
-    const img = new Image();
+    const img = this.tableau;
     img.src = `${base}assets/office-tableau.webp`;
     img.alt = "";
     img.decoding = "async";
@@ -131,6 +134,26 @@ export class OfficeScene {
     bus.on("hotspot:activate", (id: HotspotId) => this.activateHotspot(id));
 
     img.decode().then(() => bus.emit("prototype:ready"), () => bus.emit("prototype:error"));
+  }
+
+  // The room as the player left it, across the full width of the canvas; the canvas crops the bottom.
+  drawRoom(ctx: CanvasRenderingContext2D, sprite: HTMLImageElement): void {
+    ctx.save();
+    ctx.scale(ctx.canvas.width / WORLD_WIDTH, ctx.canvas.width / WORLD_WIDTH);
+    ctx.drawImage(this.tableau, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+    ctx.imageSmoothingEnabled = false;
+    // drawImage throws on a sprite that failed to load: then the room goes out without bubbles.
+    if (sprite.complete && sprite.naturalWidth > 0) {
+      this.reactions.forEach((bubble) => {
+        if (!bubble.classList.contains("is-visible")) return;
+        // Position and icon are read off the element, so the stylesheet and showReaction stay the only source.
+        // Enlarged around the tail, 15 px in on the bottom edge, like transform-origin in the CSS.
+        const size = 60 * CARD_BUBBLE;
+        ctx.drawImage(sprite, -parseFloat(bubble.style.backgroundPositionX), 0, 60, 60,
+          bubble.offsetLeft + 15 - 15 * CARD_BUBBLE, bubble.offsetTop + 60 - size, size, size);
+      });
+    }
+    ctx.restore();
   }
 
   private createHotspots(): void {

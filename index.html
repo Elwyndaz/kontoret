@@ -67,17 +67,21 @@
             <p class="intro__stamp">17:02 · FÖRSTA DAGEN SLUT</p>
             <h1 id="result-name" tabindex="-1"></h1>
             <p id="result-title" class="result__title"></p>
+            <div id="result-room" class="result__room">
+              <canvas id="result-card" width="1200" height="627" role="img" aria-label="Kontoret klockan 17:02, med en bubbla ovanför varje kollega."></canvas>
+            </div>
+            <button id="share-button" class="primary-button primary-button--ghost" type="button">DELA RESULTAT <span aria-hidden="true">⇪</span></button>
+            <a id="save-image" class="result__save" download="kontoret.jpg" hidden>SPARA BILD <span aria-hidden="true">↓</span></a>
+            <div id="share-fallback" class="result__share" hidden>
+              <label for="share-text">Kopiera texten och dela den:</label>
+              <textarea id="share-text" rows="6" readonly></textarea>
+            </div>
             <ul id="result-scores" class="result__scores" aria-label="Vad du gjorde"></ul>
             <p class="result__note">Fem val på en dag. En spegel, inte ett test.</p>
             <p id="result-summary" class="intro__lede"></p>
             <p id="result-cost" class="intro__lede"></p>
             <p id="result-research" class="result__research"></p>
             <p id="result-reading" class="result__reading"></p>
-            <button id="share-button" class="primary-button primary-button--ghost" type="button">DELA RESULTAT <span aria-hidden="true">⇪</span></button>
-            <div id="share-fallback" class="result__share" hidden>
-              <label for="share-text">Kopiera texten och dela den:</label>
-              <textarea id="share-text" rows="6" readonly></textarea>
-            </div>
             <button id="restart-button" class="primary-button" type="button">STÄMPLA IN IGEN <span aria-hidden="true">↺</span></button>
             <p class="intro__credit">Från <a href="https://orgutveckling.se/ledarskapsutbildning-umea.html">ORG / UTVECKLING</a>, ledarskapsutbildning i Umeå.</p>
           </div>

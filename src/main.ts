@@ -1,7 +1,7 @@
 import "@fontsource/pixelify-sans/400.css";
 import "@fontsource/pixelify-sans/600.css";
 import "./style.css";
-import { applyChoice, createState, dilemmas, evaluate, openerFor, speakers, type Choice, type SpeakerId } from "./data/story";
+import { applyChoice, createState, dilemmas, evaluate, openerFor, speakers, type Archetype, type Choice, type SpeakerId } from "./data/story";
 import { Bus, OfficeScene, type HotspotId } from "./game/OfficeScene";
 
 type Cue = "click" | "open" | "close" | "confirm" | "look";
@@ -13,7 +13,7 @@ const required = <T extends Element>(selector: string): T => {
 };
 
 const bus = new Bus();
-new OfficeScene(required<HTMLElement>("#game-root"), bus, import.meta.env.BASE_URL);
+const scene = new OfficeScene(required<HTMLElement>("#game-root"), bus, import.meta.env.BASE_URL);
 
 const intro = required<HTMLElement>("#intro");
 const startButton = required<HTMLButtonElement>("#start-button");
@@ -80,6 +80,7 @@ startButton.addEventListener("click", () => {
 required<HTMLButtonElement>("#restart-button").addEventListener("click", () => {
   Object.assign(state, createState());
   bus.emit("reaction:clear");
+  clearCard();
   step = 0;
   result.hidden = true;
   result.scrollTop = 0;
@@ -93,10 +94,17 @@ required<HTMLButtonElement>("#restart-button").addEventListener("click", () => {
 });
 
 let shareText = "";
-// The card as a file for the share sheet, fetched when the result shows (phones only).
+// The picture of the player's own office as a file, made when the result shows.
 let shareImage: File | null = null;
+// Goes up when the picture is cleared, so one still being made for the previous day is thrown away.
+let cardId = 0;
+const card = required<HTMLCanvasElement>("#result-card");
+const cardFrame = required<HTMLElement>("#result-room");
+const saveImage = required<HTMLAnchorElement>("#save-image");
+const bubbleSprite = new Image();
+const isTouch = (): boolean => window.matchMedia("(pointer: coarse)").matches;
 // Native share sheet where it exists (phones), clipboard everywhere else.
-const sharesNatively = (): boolean => Boolean(navigator.share) && window.matchMedia("(pointer: coarse)").matches;
+const sharesNatively = (): boolean => Boolean(navigator.share) && isTouch();
 const shareButton = required<HTMLButtonElement>("#share-button");
 const shareFallback = required<HTMLElement>("#share-fallback");
 const shareField = required<HTMLTextAreaElement>("#share-text");
@@ -146,7 +154,7 @@ bus.once("prototype:ready", () => {
   // Warm the cache for the first two portraits once the tableau is in. A <link rel="preload"> raced the tableau
   // and logged "preloaded but not used" warnings, because the portraits are only drawn when a dialogue opens.
   dilemmas.slice(0, 2).forEach(({ speaker }) => { new Image().src = portraitUrl(speaker); });
-  new Image().src = `${BASE}assets/reactions.svg`;
+  bubbleSprite.src = `${BASE}assets/reactions-2.svg`;
 });
 bus.once("prototype:error", () => {
   loadFailed = true;
@@ -287,9 +295,8 @@ function showResult(): void {
   required<HTMLElement>("#result-cost").textContent = archetype.cost;
   required<HTMLElement>("#result-research").textContent = archetype.research;
   required<HTMLElement>("#result-reading").textContent = archetype.reading;
+  // The archetype's own address (scripts/share-pages.ts), so the link preview shows what the player got.
   shareText = `Jag blev ${capitalize(archetype.name)} på Kontoret, ett litet spel om första dagen som chef. ${archetype.title}. Vem blir du? ${window.location.origin}${BASE}${slug}/`;
-  const text = shareText;
-  shareImage = null;
   shareFallback.hidden = true;
   const scores = required<HTMLElement>("#result-scores");
   scores.replaceChildren();
@@ -300,21 +307,64 @@ function showResult(): void {
     li.append(b, line);
     scores.append(li);
   });
-  // The archetype's own address and card (scripts/share-pages.ts), so the link preview shows what the player got.
-  // Fetched now, not on the click: share() must run inside the tap, and a download in between can use that up.
-  // The image is a bonus: if it fails, the text is shared alone.
-  if (sharesNatively() && "canShare" in navigator) {
-    void fetch(`${BASE}assets/og-${slug}.png`)
-      .then((response) => (response.ok ? response.blob() : Promise.reject(new Error(String(response.status)))))
-      // A slow card from the previous day must not go out with this result.
-      .then((blob) => { if (text === shareText) shareImage = new File([blob], "kontoret.png", { type: "image/png" }); })
-      .catch(() => undefined);
-  }
+  // Made now, not on the click: share() must run inside the tap, and the wait for the file can use that up.
+  void drawCard(archetype);
   hotspotNav.hidden = true;
   dismissHint();
   result.hidden = false;
   required<HTMLElement>("#result-name").focus({ preventScroll: true });
   playCue("open");
+}
+
+function clearCard(): void {
+  cardId += 1;
+  shareImage = null;
+  saveImage.hidden = true;
+  URL.revokeObjectURL(saveImage.href);
+  card.getContext("2d")?.clearRect(0, 0, card.width, card.height);
+}
+
+// The room with the bubbles this day left, and the archetype below it. The page shows only the room part of the canvas.
+async function drawCard({ name, title }: Archetype): Promise<void> {
+  clearCard();
+  const id = cardId;
+  cardFrame.hidden = false;
+  // Canvas cannot turn off Pixelify Sans' ligatures everywhere: keep "fi" out of these lines (see style.css).
+  const lines: Array<[text: string, font: string, color: string, y: number]> = [
+    ["MIN FÖRSTA DAG SOM CHEF", '400 24px "Pixelify Sans"', "#f2b94b", 452],
+    [name, '600 84px "Pixelify Sans"', "#f2e7c7", 526],
+    [title.toLocaleUpperCase("sv-SE"), '400 26px "Pixelify Sans"', "#f2b94b", 570],
+    ["Vilken chef blir du? orgutveckling.se/kontoret", '400 24px "Pixelify Sans"', "#69d2c7", 606],
+  ];
+  try {
+    const ctx = card.getContext("2d");
+    if (!ctx) throw new Error("no canvas");
+    await Promise.all(lines.map(([text, font]) => document.fonts.load(font, text)));
+    if (id !== cardId) return;
+    scene.drawRoom(ctx, bubbleSprite);
+    const shade = ctx.createLinearGradient(0, 330, 0, card.height);
+    shade.addColorStop(0, "rgba(10, 13, 22, 0)");
+    shade.addColorStop(0.35, "rgba(10, 13, 22, 0.88)");
+    shade.addColorStop(1, "rgba(10, 13, 22, 0.97)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 330, card.width, card.height - 330);
+    for (const [text, font, color, y] of lines) {
+      ctx.font = font;
+      ctx.fillStyle = color;
+      ctx.fillText(text, 48, y);
+    }
+    // JPEG: the same picture as PNG is over 1 MB.
+    const blob = await new Promise<Blob | null>((resolve) => card.toBlob(resolve, "image/jpeg", 0.9));
+    if (id !== cardId) return;
+    if (!blob) throw new Error("no picture");
+    shareImage = new File([blob], "kontoret.jpg", { type: "image/jpeg" });
+    saveImage.href = URL.createObjectURL(blob);
+    // Not on touch: phones have the share sheet, and the in-app browsers that lack it cannot download a blob either.
+    saveImage.hidden = isTouch();
+  } catch {
+    // The picture is a bonus: without it the text is shared alone.
+    if (id === cardId) cardFrame.hidden = true;
+  }
 }
 
 function typeText(text: string, done: () => void): void {

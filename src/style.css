@@ -45,6 +45,7 @@ button {
 }
 
 button:focus-visible,
+.result__save:focus-visible,
 textarea:focus-visible,
 input:focus-visible {
   outline: 3px solid var(--teal);
@@ -131,7 +132,7 @@ input:focus-visible {
   display: none;
   width: 60px;
   height: 60px;
-  background: url("/assets/reactions.svg") 0 0 / 960px 60px no-repeat;
+  background: url("/assets/reactions-2.svg") 0 0 / 960px 60px no-repeat;
   image-rendering: pixelated;
   pointer-events: none;
   /* Grows out of the tail, which points at the head. */
@@ -415,6 +416,46 @@ input:focus-visible {
   font-size: clamp(16px, 1.4vw, 22px);
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+/* The room part of the shared card; name and title below it in the picture are already text above. */
+.result__room {
+  aspect-ratio: 1200 / 400;
+  margin-top: 14px;
+  overflow: hidden;
+  border: 2px solid var(--line);
+  background: var(--ink);
+}
+
+.result__room[hidden] {
+  display: none;
+}
+
+.result__room canvas {
+  display: block;
+  width: 100%;
+}
+
+.result__save {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 18px;
+  color: var(--cream);
+  font-size: 17px;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+
+.result__save[hidden] {
+  display: none;
+}
+
+@media (hover: hover) {
+  .result__save:hover {
+    color: var(--teal);
+  }
 }
 
 .result__scores {
@@ -913,6 +954,7 @@ input:focus-visible {
 /* Forced colors drop backgrounds and box-shadows: buttons drawn by fill alone lost their edge, and the answers' focus was a fill. */
 @media (forced-colors: active) {
   .primary-button,
+  .result__save,
   .dialogue-choice {
     border: 2px solid ButtonText;
   }

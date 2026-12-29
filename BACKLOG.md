@@ -64,11 +64,22 @@
 
 - [x] (byggd 2026-12-29, `forska/2026-12-29`) Kontoret reagerar på svaren: när kollegan svarar poppar en pixelbubbla upp vid huvudet (hörlurar, kalender, kuvert och så vidare) och sitter kvar resten av dagen. Förut såg rummet likadant ut hela dagen. Tre nya Playwright-test (1440×900, 390×844, 844×390) faller utan ändringen och fällde även en första placering där Livs bubbla låg under LJUD AV. Kontrollerat i Chromium: rätt antal bubblor efter dubbelklick på svaret, vridning mitt i samtalet, forced colors, spelet går till resultatet utan spriten, och drag som börjar på en bubbla panorerar.
 - [x] (rättad 2026-12-29, `forska-prov/2026-12-29`) `[P2]` Bubblor doldes på vanliga telefoner: vid 667×320 och 568×320 (liggande) låg drygt halva Görans bubbla, med ikonen, under KONTORET, och vid 320×568, 360×640 och 393×660 (stående med webbläsarens fält) låg hörnet av Livs bubbla under LJUD AV (4 till 27 %). Nu sitter Livs bubbla 42 px längre till vänster i rummet, och etiketten KONTORET göms medan ett samtal pågår på liggande skärmar som är högst 375 px höga. Playwright-testet för bubblorna kör nu även 360×640, 320×568 och 667×320; alla tre faller i alla tre motorerna utan rättelsen. Svep i 20 fönsterstorlekar i Chromium och WebKit: ingen bubbla under dialogrutan, etiketten eller ljudknappen.
-- [P3] needs-triage: smaken i bubblorna (Patrik). Glödlampan (Livs svar 2, Miras svar 3) är svårast att känna igen, den kan läsas som ett ansikte. Passar de tolv ikonerna tonen, är någon fel för sitt svar, och ska de sitta kvar hela dagen (som nu) eller försvinna när samtalet stängs?
+- [P3] needs-triage: smaken i bubblorna (Patrik). Glödlampan ritades om 2026-12-29 (se Bilden av kontoret). Passar de tolv ikonerna tonen, är någon fel för sitt svar, och ska de sitta kvar hela dagen (som nu) eller försvinna när samtalet stängs?
 - [P3] needs-triage: låt ljuset i rummet gå från kall morgon till kvällslampor över de fem samtalen, som en färgton ovanpå samma bild. Billigt och stämningsfullt, men säger inget om spelarens val, och bilden är redan målad i skymning.
 - [P3] needs-triage: "Samtal 2 av 5" i hinten. Samma förslag som UX-granskningen 2026-11-24 under Next, avgörs där.
 - [P3] needs-triage: en rad på resultatet om hur många av de 243 vägarna som leder till arketypen. Kräver ingen server, men syns först i slutet och kan läsas som en andel av riktiga spelare.
 - [P3] needs-triage: dagens fem ikoner som en rad i delningstexten. Bara om bubblorna uppskattas, och den syns först i slutet.
+
+## Bilden av kontoret 2026-12-29
+
+- [x] (byggd 2026-12-29, `forska4/2026-12-29`) Resultatet visar ditt eget kontor klockan 17:02, med bubblan varje kollega slutade dagen med, och samma bild följer med när du delar. Förut fick alla med samma arketyp ett av fyra färdiga kort, och på telefon doldes rummet helt av resultatet. Telefon: bilden går med i delningsarket. Dator: SPARA BILD laddar ner `kontoret.jpg` (1200×627, 213 till 287 kB). DELA RESULTAT flyttades upp under bilden och syns utan rullning vid 393×852. Fem nya eller omskrivna Playwright-test och ett enhetstest. Provat i Chromium, WebKit och Firefox med alla fyra arketyperna; i Chromium dessutom utan uppkoppling, med rörelse på, utan bubbelsprite, i forced colors och med 200 % text.
+- [x] (rättad 2026-12-29, `forska4/2026-12-29`) `[P3]` Spärren mot gårdagens bild jämförde delningstexten, som är likadan två dagar i rad med samma arketyp. Med en personlig bild hade fel bubblor kunnat delas. Nu räknas varje bild; testet faller utan spärren.
+- [x] (rättad 2026-12-29, `forska4/2026-12-29`) `[P3]` Glödlampan lästes som ett ansikte. Nu en fylld lampa med blänk, hals och sockel. Filen heter `reactions-2.svg`, eftersom den saknar hash och ligger fyra timmar i cachen.
+- [P3] needs-triage: smak (Patrik): ser glödlampan ut som en glödlampa, och är MIN FÖRSTA DAG SOM CHEF och SPARA BILD rätt ord på en bild man lägger ut i eget namn?
+- [P3] needs-triage: dela en gång från en riktig telefon till LinkedIn och se om bild, text och länk alla följer med (Patrik, delningsark går inte att prova här).
+- [P3] needs-triage: samla cheferna: efter ett resultat visas de fyra arketyperna, de man inte hittat som skuggor, tills sidan stängs. Skäl att spela igen, men de flesta från LinkedIn spelar en gång.
+- [P3] needs-triage: mejltråden om dig vid dagens slut, en torr rad per kollega efter ditt svar. Troligen roligast, men kräver 12 till 15 nya repliker som Patrik läser först.
+- Ljuset från morgon till kväll och "Samtal 2 av 5" kom upp igen; de står redan ovan och under Next.
 
 ## Production polish
 

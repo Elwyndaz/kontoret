@@ -9,7 +9,7 @@
   <use href="#b" x="0"/>
   <path id="doc" fill="#111522" d="M4 2h5v1h-5zM4 3h1v1h-1zM7 3h1v1h-1zM9 3h1v1h-1zM4 4h1v1h-1zM7 4h4v1h-4zM4 5h1v1h-1zM10 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM4 7h1v1h-1zM10 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM4 10h7v1h-7z"/>
   <use href="#b" x="20"/>
-  <path id="bulb" fill="#111522" d="M23 2h1v1h-1zM26 2h3v1h-3zM31 2h1v1h-1zM25 3h1v1h-1zM29 3h1v1h-1zM24 4h1v1h-1zM30 4h1v1h-1zM24 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM24 6h1v1h-1zM30 6h1v1h-1zM25 7h1v1h-1zM29 7h1v1h-1zM26 8h3v1h-3zM26 10h3v1h-3z"/>
+  <path id="bulb" fill="#111522" d="M25 2h5v1h-5zM24 3h1v1h-1zM27 3h4v1h-4zM24 4h1v1h-1zM26 4h5v1h-5zM24 5h7v1h-7zM25 6h5v1h-5zM25 7h5v1h-5zM25 9h5v1h-5zM26 10h3v1h-3z"/>
   <use href="#b" x="40"/>
   <path id="calendar" fill="#111522" d="M44 2h1v1h-1zM50 2h1v1h-1zM43 3h9v1h-9zM43 4h9v1h-9zM43 5h1v1h-1zM51 5h1v1h-1zM43 6h1v1h-1zM45 6h1v1h-1zM47 6h1v1h-1zM49 6h1v1h-1zM51 6h1v1h-1zM43 7h1v1h-1zM51 7h1v1h-1zM43 8h1v1h-1zM45 8h1v1h-1zM47 8h1v1h-1zM49 8h1v1h-1zM51 8h1v1h-1zM43 9h1v1h-1zM51 9h1v1h-1zM43 10h9v1h-9z"/>
   <use href="#b" x="60"/>

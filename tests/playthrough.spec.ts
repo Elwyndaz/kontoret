@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { applyChoice, createState, dilemmas, evaluate, openerFor } from "../src/data/story";
 
@@ -40,6 +41,9 @@ async function play(page: Page, picks: number[], load = true): Promise<string> {
   await expect(page.locator("#result")).toBeVisible();
   return (await page.locator("#result-name").textContent()) ?? "";
 }
+
+// The save link gets its address when the file exists, also on phones where the link itself stays hidden.
+const pictureReady = (page: Page) => expect(page.locator("#save-image")).toHaveAttribute("href", /^blob:/);
 
 test.beforeEach(async ({ page }) => {
   page.on("pageerror", (error) => { throw error; });
@@ -223,7 +227,7 @@ test("double tap: a second tap where answer 3 was does not close the talk before
 });
 
 for (const canShareFiles of [true, false]) {
-  test(`share on a phone: the share sheet gets the text ${canShareFiles ? "and the card image" : "alone when files cannot be shared"}`, async ({ browser, baseURL, browserName }) => {
+  test(`share on a phone: the share sheet gets the text ${canShareFiles ? "and the picture of the office" : "alone when files cannot be shared"}`, async ({ browser, baseURL, browserName }) => {
     // Firefox has no isMobile; hasTouch alone gives it the coarse pointer the share sheet path checks for.
     const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: browserName !== "firefox", viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
     const page = await context.newPage();
@@ -236,44 +240,121 @@ for (const canShareFiles of [true, false]) {
         return Promise.resolve();
       } });
     }, canShareFiles);
-    const image = page.waitForResponse("**/assets/og-dirigenten.png");
     await play(page, [0, 0, 0, 0, 0]);
-    expect((await image).ok()).toBe(true);
+    await pictureReady(page);
+    // The phone has the share sheet, so there is one button, not two.
+    await expect(page.locator("#save-image")).toBeHidden();
     await page.locator("#share-button").click();
     await expect.poll(() => page.evaluate(() => (window as unknown as { shared?: { text: string; files: unknown[] } }).shared)).toEqual({
       text: expect.stringContaining("Dirigenten"),
-      files: canShareFiles ? [["kontoret.png", "image/png", true]] : [],
+      files: canShareFiles ? [["kontoret.jpg", "image/jpeg", true]] : [],
     });
     await context.close();
   });
 }
 
-test("share on a phone: a card still downloading at restart never goes out with the next result", async ({ browser, baseURL, browserName }) => {
+test("share on a phone: a picture still being made at restart never goes out with the next result", async ({ browser, baseURL, browserName }) => {
   const context = await browser.newContext({ baseURL, hasTouch: true, isMobile: browserName !== "firefox", viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   const page = await context.newPage();
   await page.addInitScript(() => {
+    const w = window as unknown as { shared: unknown; held: Array<() => void> };
+    w.held = [];
+    const toBlob = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (...args) { w.held.push(() => toBlob.apply(this, args)); };
     Object.defineProperty(navigator, "canShare", { value: () => true });
     Object.defineProperty(navigator, "share", { value: (data: ShareData) => {
-      (window as unknown as { shared: unknown }).shared = { text: data.text, files: data.files?.length ?? 0 };
+      w.shared = { text: data.text, files: data.files?.length ?? 0 };
       return Promise.resolve();
     } });
   });
-  let release = (): void => undefined;
-  const held = new Promise<void>((resolve) => { release = resolve; });
-  await page.route("**/assets/og-dirigenten.png", async (route) => { await held; await route.continue(); });
-  await page.route("**/assets/og-motesbokaren.png", () => { /* never answers */ });
+  const held = () => page.evaluate(() => (window as unknown as { held: unknown[] }).held.length);
+  // The same answers both days: the same share text, so the text cannot tell the two pictures apart.
   await play(page, [0, 0, 0, 0, 0]);
+  await expect.poll(held).toBe(1);
   await page.locator("#restart-button").click();
-  const late = page.waitForResponse("**/assets/og-dirigenten.png");
-  release();
-  await (await late).finished();
-  await play(page, [2, 2, 2, 2, 2], false);
+  await play(page, [0, 0, 0, 0, 0], false);
+  await expect.poll(held).toBe(2);
+  // Yesterday's picture finishes now, today's never does.
+  await page.evaluate(() => (window as unknown as { held: Array<() => void> }).held[0]());
+  await page.waitForTimeout(500);
   await page.locator("#share-button").click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { shared?: unknown }).shared)).toEqual({
-    text: expect.stringContaining("Mötesbokaren"),
+    text: expect.stringContaining("Dirigenten"),
     files: 0,
   });
   await context.close();
+});
+
+test("office picture: it shows this day's bubbles, and the same answers give the same picture", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  // The area above each colleague's head on the 1200 px wide canvas.
+  const areas = () => page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>("#result-card")!;
+    const at: Record<string, [number, number]> = { liv: [730, 140], nadja: [975, 45], goran: [135, 130], mira: [208, 75] };
+    return Object.fromEntries(Object.entries(at).map(([id, [x, y]]) => {
+      const { data } = canvas.getContext("2d")!.getImageData(x, y, 70, 70);
+      return [id, data.reduce((hash, value) => (hash * 31 + value) % 1_000_000_007, 7)];
+    }));
+  });
+  expect(await play(page, [0, 0, 0, 0, 0])).toBe("DIRIGENTEN");
+  await pictureReady(page);
+  const first = await areas();
+  await page.locator("#restart-button").click();
+  // Same archetype. Mira ends the day with a light bulb instead of an envelope; the other three as before.
+  expect(await play(page, [0, 0, 0, 2, 0], false)).toBe("DIRIGENTEN");
+  await pictureReady(page);
+  const second = await areas();
+  expect(second.mira).not.toBe(first.mira);
+  expect({ ...second, mira: 0 }).toEqual({ ...first, mira: 0 });
+  await page.locator("#restart-button").click();
+  await play(page, [0, 0, 0, 0, 0], false);
+  await pictureReady(page);
+  expect(await areas()).toEqual(first);
+});
+
+test("desktop: SPARA BILD downloads the picture as a 1200×627 JPEG", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, hasTouch: false, isMobile: false, viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await play(page, [2, 2, 2, 2, 2]);
+  const save = page.getByRole("link", { name: "SPARA BILD" });
+  await expect(save).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), save.click()]);
+  expect(download.suggestedFilename()).toBe("kontoret.jpg");
+  const bytes = readFileSync(await download.path());
+  expect(bytes.length).toBeLessThan(400_000);
+  const size = await page.evaluate(async (src) => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight];
+  }, `data:image/jpeg;base64,${bytes.toString("base64")}`);
+  expect(size).toEqual([1200, 627]);
+  await context.close();
+});
+
+test("office picture: when it cannot be made it steps aside and the text is still shared", async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.toBlob = (done) => done(null);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.resolve() } });
+    // The iPhone profile would take the share sheet otherwise.
+    Object.defineProperty(navigator, "share", { value: undefined });
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await play(page, [0, 0, 0, 0, 0]);
+  await expect(page.locator("#result-room")).toBeHidden();
+  await expect(page.locator("#save-image")).toBeHidden();
+  await page.locator("#share-button").click();
+  await expect(page.locator("#share-button")).toHaveText("KOPIERAT");
+});
+
+test("phone: name, title, office picture and DELA RESULTAT fit on the first screen", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await play(page, [0, 0, 0, 0, 0]);
+  await pictureReady(page);
+  expect(await page.locator("#result").evaluate((el) => el.scrollTop)).toBe(0);
+  for (const selector of ["#result-name", "#result-title", "#result-room", "#share-button"]) {
+    await expect(page.locator(selector)).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test("share pages: each archetype has its own address, preview tags and card, and is still the game", async ({ page }) => {
@@ -691,7 +772,7 @@ test("slow stylesheet: no false stale deploy, and the room still fills the scree
   expect(zoom).toBeCloseTo(want, 2);
 });
 
-// Left to right in public/assets/reactions.svg, 80 px apart.
+// Left to right in public/assets/reactions-2.svg, 80 px apart.
 const SPRITE = ["doc", "bulb", "calendar", "hourglass", "question", "heart", "speech", "headphones", "envelope", "dots", "check", "zzz"];
 
 // The last three are phones with the browser's own bars: LJUD AV and KONTORET covered bubbles there (2026-12-29).

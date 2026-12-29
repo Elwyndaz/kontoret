@@ -62,7 +62,7 @@ function setup(width: number, height: number) {
   const events: unknown[][] = [];
   const realEmit = bus.emit.bind(bus);
   bus.emit = (name: string, ...args: unknown[]) => { events.push([name, ...args]); realEmit(name, ...args); };
-  new OfficeScene(root as unknown as HTMLElement, bus, "/base/");
+  const scene = new OfficeScene(root as unknown as HTMLElement, bus, "/base/");
   const world = root.children[0];
   const hotspots = world.children.filter((el) => el.className === "hotspot");
   const ring = (kind: string) => world.children.find((el) => el.className.includes(`ring--${kind}`))!;
@@ -72,7 +72,7 @@ function setup(width: number, height: number) {
     return { tx: Number(m[1]), ty: Number(m[2]), zoom: Number(m[3]) };
   };
   const names = () => events.map((e) => e[0]);
-  return { root, bus, world, hotspots, ring, camera, events, names };
+  return { scene, root, bus, world, hotspots, ring, camera, events, names };
 }
 
 function near(actual: number, expected: number): void {
@@ -494,4 +494,27 @@ test("reactions: an answer shows its icon on that colleague only, a second one r
   assert.equal(bubble("goran").style.backgroundPositionX, "-560px");
   bus.emit("reaction:clear");
   assert.deepEqual(shown(), []);
+});
+
+test("drawRoom: draws each visible bubble's own icon, enlarged around its tail, and survives a missing sprite", () => {
+  const { scene, bus, world } = setup(2000, 941);
+  const draw = (sprite: Record<string, unknown>) => {
+    const calls: unknown[][] = [];
+    const ctx = { canvas: { width: 836 }, save() {}, restore() {}, scale: (x: number, y: number) => calls.push(["scale", x, y]), drawImage: (...args: unknown[]) => calls.push(args) };
+    scene.drawRoom(ctx as never, sprite as never);
+    return calls;
+  };
+  const tableau = world.children[0];
+  const sprite = { complete: true, naturalWidth: 960 };
+  bus.emit("reaction:show", "liv", "bulb");
+  bus.emit("reaction:show", "goran", "headphones");
+  bus.emit("reaction:show", "liv", "zzz");
+  world.children.filter((el) => el.className.includes("reaction--")).forEach((el, i) => Object.assign(el, { offsetLeft: 100 * i, offsetTop: 200 }));
+  const room = [["scale", 0.5, 0.5], [tableau, 0, 0, 1672, 941]];
+  assert.deepEqual(draw(sprite), [...room, [sprite, 880, 0, 60, 60, -7.5, 170, 90, 90], [sprite, 560, 0, 60, 60, 192.5, 170, 90, 90]]);
+  // drawImage throws on a broken image, and one still loading has no size.
+  assert.deepEqual(draw({ complete: true, naturalWidth: 0 }), room);
+  assert.deepEqual(draw({ complete: false, naturalWidth: 0 }), room);
+  bus.emit("reaction:clear");
+  assert.deepEqual(draw(sprite), room);
 });
