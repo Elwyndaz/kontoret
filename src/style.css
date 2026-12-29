@@ -143,7 +143,7 @@ input:focus-visible {
   animation: reaction-pop 200ms steps(4) both;
 }
 
-.reaction--liv { top: 239px; left: 1068px; }
+.reaction--liv { top: 239px; left: 1026px; }
 .reaction--nadja { top: 105px; left: 1370px; }
 .reaction--goran { top: 226px; left: 199px; }
 .reaction--mira { top: 149px; left: 300px; }
@@ -870,6 +870,13 @@ input:focus-visible {
 
   .tooltip {
     display: none;
+  }
+}
+
+/* A phone held sideways: the zoom puts Göran's bubble under the label, so the label steps aside during a talk. */
+@media (max-height: 375px) and (orientation: landscape) {
+  #game-shell:has(#dialogue:not([hidden])) .topbar__label {
+    visibility: hidden;
   }
 }
 

@@ -694,7 +694,8 @@ test("slow stylesheet: no false stale deploy, and the room still fills the scree
 // Left to right in public/assets/reactions.svg, 80 px apart.
 const SPRITE = ["doc", "bulb", "calendar", "hourglass", "question", "heart", "speech", "headphones", "envelope", "dots", "check", "zzz"];
 
-for (const [width, height] of [[1440, 900], [390, 844], [844, 390]]) {
+// The last three are phones with the browser's own bars: LJUD AV and KONTORET covered bubbles there (2026-12-29).
+for (const [width, height] of [[1440, 900], [390, 844], [844, 390], [360, 640], [320, 568], [667, 320]]) {
   test(`reactions at ${width}x${height}: each answer leaves a bubble by the colleague's head until the day restarts`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/kontoret/");
@@ -711,6 +712,8 @@ for (const [width, height] of [[1440, 900], [390, 844], [844, 390]]) {
     await page.keyboard.press("Enter");
     await expect(page.locator("#hint")).toContainText("Nadja ·");
     await expect(visible).toHaveCount(0);
+    // Close the keyboard bar: open, it covers Liv at 320 px, and a tapping player never has it open.
+    await page.locator('[data-hotspot="nadja"]').blur();
     const latest = new Map<string, string>();
     for (const [i, pick] of [2, 2, 2, 2, 0].entries()) {
       const { speaker, choices } = dilemmas[i];
@@ -729,6 +732,9 @@ for (const [width, height] of [[1440, 900], [390, 844], [844, 390]]) {
       expect(bubble.x + bubble.width).toBeLessThanOrEqual(width);
       expect(bubble.y + bubble.height).toBeLessThanOrEqual(box.y);
       for (const control of [".topbar__label", "#sound-toggle"]) {
+        // The label gives way on a very low screen; the sound button must always be there.
+        if (control === ".topbar__label" && await page.locator(control).isHidden()) continue;
+        await expect(page.locator(control)).toBeVisible();
         const c = (await page.locator(control).boundingBox())!;
         const overlaps = bubble.x < c.x + c.width && bubble.x + bubble.width > c.x && bubble.y < c.y + c.height && bubble.y + bubble.height > c.y;
         expect(overlaps, `${speaker}'s bubble under ${control}`).toBe(false);
