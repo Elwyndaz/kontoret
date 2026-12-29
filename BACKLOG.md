@@ -81,8 +81,18 @@
 - [P3] needs-triage: smak (Patrik): ser glödlampan ut som en glödlampa, och är MIN FÖRSTA DAG SOM CHEF och SPARA BILD rätt ord på en bild man lägger ut i eget namn?
 - [P3] needs-triage: dela en gång från en riktig telefon till LinkedIn och se om bild, text och länk alla följer med (Patrik, delningsark går inte att prova här).
 - [P3] needs-triage: samla cheferna: efter ett resultat visas de fyra arketyperna, de man inte hittat som skuggor, tills sidan stängs. Skäl att spela igen, men de flesta från LinkedIn spelar en gång.
-- [P3] needs-triage: mejltråden om dig vid dagens slut, en torr rad per kollega efter ditt svar. Troligen roligast, men kräver 12 till 15 nya repliker som Patrik läser först.
+- Mejltråden om dig vid dagens slut: byggd på grenen `forska7/2026-12-29`, se Mejltråden 2026-12-29 nedan. Villkoret står kvar: Patrik läser replikerna innan de publiceras.
 - Ljuset från morgon till kväll och "Samtal 2 av 5" kom upp igen; de står redan ovan och under Next.
+
+## Mejltråden 2026-12-29
+
+- [ ] (byggd 2026-12-29 på grenen `forska7/2026-12-29`, inte publicerad) needs-triage: Patrik läser de 16 mejlen (tabellen i `STORY.md`) och säger ja, sedan mergas grenen till `main`, som driftsätter. Strax efter STÄMPLA IN glider ett mejl om den nya chefen in i rummet, "kopia till dig, av misstag", och efter varje samtal kommer ett svar om det du just sa. Resultatet visar dagens fem och att tio är olästa. Sju nya Playwright-test (fem av dem samma test i fem skärmstorlekar) och ett enhetstest. axe 0 fel i rum och resultat vid 393 och 1280.
+- [P3] needs-triage: smak (Patrik): är KOPIA TILL DIG, AV MISSTAG rätt skämt för varför man får läsa tråden?
+- [P3] needs-triage: Livs första replik säger "samtliga tror att de är den diskreta", men `STORY.md` säger "den enda". Medveten vits eller fel ord? Det är det första en ny spelare läser (Patrik).
+- [P3] Sett 2026-12-29, inte rättat: med 200 % text på en liggande telefon (844×390) blir mejlkortet högre än skärmen och hamnar delvis under KONTORET. Alla mejl utom det första går att läsa på resultatet.
+- [P3] needs-triage: gör startskärmen levande. Vid 393×852 är övre halvan nästan svart och kollegorna skymtar knappt; ljusare toning skulle visa kontoret före första trycket.
+- [P3] needs-triage: tydligare markering av vem man ska prata med. Den turkosa ramen är tunn och tonar ned till 25 %, svår att se särskilt på dator.
+- Samla cheferna, "Samtal 2 av 5" och ljuset från morgon till kväll kom upp igen; de står redan ovan och under Next.
 
 ## Production polish
 

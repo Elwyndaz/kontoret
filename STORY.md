@@ -46,6 +46,30 @@ Varje svar syns dessutom i rummet: kollegan får en liten pratbubbla med en ikon
 
 Det är medvetet tunt: en variant per samtal räcker för att spelaren ska känna att kontoret minns.
 
+## Mejltråden om dig
+
+Mira säger att kontoret har en mejltråd om chefen. Spelaren får den som kopia av misstag: ett öppningsmejl från Mira ("Nya chefen har stämplat in. Ser ut som någon som fått en överlämning. Säg inget.") och ett svar efter varje samtal. Resultatet visar dagens fem svar.
+
+Regler: torrt, igenkännbart, riktat uppåt. Mejlet kommenterar det som hände och dömer aldrig spelaren. Avsändaren är aldrig den som spelaren just talade med. Ett mejl får bara syfta på sitt eget svar, så att alla 243 vägar håller ihop.
+
+| Samtal | Svar | Från | Mejl |
+|---|---|---|---|
+| Liv 08:12 | 1 | Nadja | Chefen ska prata med alla tre beställarna. Samma dag! Jag har bokat fika åt den som blir kvar. |
+| Liv 08:12 | 2 | Göran | Chefen frågade Liv vad hon skulle göra. Jag har jobbat här i elva år och aldrig sett det. |
+| Liv 08:12 | 3 | Göran | Det blir ett möte om Samsyn. Jag för statistik. |
+| Nadja | 1 | Liv | Nyhetsbrevet är stoppat. Det är det tydligaste vi har skickat ut i år. |
+| Nadja | 2 | Mira | Nyhetsbrevet ska säga att något är oklart. Två personer har redan frågat om vi är hackade. |
+| Nadja | 3 | Liv | Nystart 2.0 går ut klockan tolv. Jag har kvar muggen från 1.0. |
+| Göran | 1 | Mira | Göran har bett om en whiteboard. Göran. Någon borde skriva ner datumet. |
+| Göran | 2 | Liv | PM_grund_v3 är på väg uppåt igen. Det hittar själv vid det här laget. |
+| Göran | 3 | Nadja | Göran har hörlurarna på. Jag tolkar det som ett ja! |
+| Mira | 1 | Göran | Chefen sa 'jag vet inte'. Jag läste det två gånger. Det stod kvar. |
+| Mira | 2 | Liv | 'Inget beslutat.' Jag har börjat packa skrivbordslådan. Bara den översta. |
+| Mira | 3 | Nadja | Chefen frågade vad som skulle kännas okej! Kan vi göra en workshop av det? |
+| Liv 15:50 | 1 | Mira | Samsyn har en beställare. De andra två vill veta vem som visste. |
+| Liv 15:50 | 2 | Göran | Möte i morgon, med alla som berörs. Jag tänker lyssna med ena örat. |
+| Liv 15:50 | 3 | Nadja | Samsyn tas på strategidagen! Jag har redan beställt nyckelband. |
+
 ## Arketyper
 
 | | Trygghet hög | Trygghet låg |

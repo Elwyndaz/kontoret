@@ -48,6 +48,8 @@
         </section>
 
         <div id="hint" class="hint" role="status" aria-live="polite"></div>
+        <!-- Never hidden, only emptied: a live region must exist before its text changes. -->
+        <aside id="mail" class="mail" aria-label="Mejl" aria-live="polite" aria-atomic="true"></aside>
         <!-- Pointer-only echo of the hotspot label; keyboard users get the same text in the hint. -->
         <div id="tooltip" class="tooltip" aria-hidden="true"></div>
 
@@ -76,6 +78,11 @@
               <label for="share-text">Kopiera texten och dela den:</label>
               <textarea id="share-text" rows="6" readonly></textarea>
             </div>
+            <section class="result__mails" aria-labelledby="result-mails-title">
+              <h2 id="result-mails-title">MEJLTRÅDEN OM DIG</h2>
+              <ol id="result-mails"></ol>
+              <p id="result-mails-count" class="result__note"></p>
+            </section>
             <ul id="result-scores" class="result__scores" aria-label="Vad du gjorde"></ul>
             <p class="result__note">Fem val på en dag. En spegel, inte ett test.</p>
             <p id="result-summary" class="intro__lede"></p>

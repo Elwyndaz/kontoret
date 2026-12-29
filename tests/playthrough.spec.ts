@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { applyChoice, createState, dilemmas, evaluate, openerFor } from "../src/data/story";
+import { applyChoice, createState, dilemmas, evaluate, openerFor, openingMail, speakers } from "../src/data/story";
 
 // Hotspot order mirrors the specs in src/game/OfficeScene.ts.
 const HOTSPOTS = ["liv", "nadja", "goran", "mira", "clock", "coffee", "posters"];
@@ -844,5 +844,96 @@ for (const [width, height] of [[1440, 900], [390, 844], [844, 390], [360, 640], 
     for (const [speaker, reaction] of latest) await expectIcon(speaker, reaction);
     await page.locator("#restart-button").click();
     await expect(visible).toHaveCount(0);
+  });
+}
+
+test("mail thread: a reply about each answer lands after the talk, the result lists all five, and a new day starts clean", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto("/kontoret/");
+  const card = page.locator("#mail");
+  const day = async (picks: number[]) => {
+    await page.getByRole("button", { name: "STÄMPLA IN" }).click();
+    await expect(card).toContainText(openingMail.text, { timeout: 2000 });
+    for (const [i, pick] of picks.entries()) {
+      const { speaker, choices } = dilemmas[i];
+      // The card lies over the lower part of the room: a real click must still reach the colleague.
+      await hotspot(page, speaker).click();
+      await expect(card).toBeEmpty();
+      const button = page.locator("#dialogue-choices button").nth(pick);
+      await expect(button).toBeEnabled();
+      await button.click();
+      await expect(card).toBeEmpty();
+      await page.locator("#dialogue-close").click();
+      if (i === picks.length - 1) break;
+      const { from, text } = choices[pick].mail;
+      await expect(card.locator("b")).toHaveText(`${speakers[from]} · ${"SV: ".repeat(i + 1)}Nya chefen`);
+      await expect(card.locator("p")).toHaveText(text);
+    }
+    await expect(page.locator("#result")).toBeVisible();
+    await expect(card).toBeEmpty();
+    const mails = picks.map((pick, i) => dilemmas[i].choices[pick].mail);
+    await expect(page.locator("#result-mails li")).toHaveText(mails.map(({ from, text }) => `${speakers[from]} ${text}`));
+    await expect(page.locator("#result-mails-count")).toContainText("5 av 15 mejl. De andra 10 ");
+  };
+  await day([0, 1, 2, 0, 1]);
+  await page.locator("#restart-button").click();
+  await day([1, 2, 0, 2, 0]);
+});
+
+test("mail thread: a talk opened before the first mail arrives is never covered by it", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/kontoret/");
+  await page.getByRole("button", { name: "STÄMPLA IN" }).click();
+  // In the page, right when the room opens: a click from the test may take longer than the 600 ms.
+  await page.evaluate(async () => {
+    while (!document.querySelector<HTMLElement>("#intro")!.hidden) await new Promise((done) => setTimeout(done, 10));
+    document.querySelector<HTMLButtonElement>('[data-hotspot="liv"]')!.click();
+  });
+  await expect(page.locator("#dialogue")).toBeVisible();
+  await page.waitForTimeout(900);
+  await expect(page.locator("#mail")).toBeEmpty();
+});
+
+for (const [width, height] of [[393, 852], [320, 568], [844, 390], [667, 320], [1280, 800]]) {
+  test(`mail thread at ${width}x${height}: the card is on screen, clear of hint, toast, bubbles and keyboard bar, and lets a tap through`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/kontoret/");
+    await page.getByRole("button", { name: "STÄMPLA IN" }).click();
+    await expect(page.locator("#mail p")).toBeVisible();
+    const problems = () => page.evaluate(() => {
+      const rect = (el: Element) => el.getBoundingClientRect();
+      const card = rect(document.querySelector("#mail")!);
+      const found: string[] = [];
+      // On a short screen the card steps aside while the keyboard bar is open.
+      if (getComputedStyle(document.querySelector("#mail")!).opacity === "0") return window.innerHeight > 600 ? ["hidden"] : found;
+      if (card.left < 0 || card.top < 0 || card.right > window.innerWidth || card.bottom > window.innerHeight) found.push("off screen");
+      const others = [document.querySelector("#hint")!, ...document.querySelectorAll(".reaction.is-visible")];
+      if (document.querySelector("#hotspot-controls:focus-within")) others.push(document.querySelector("#hotspot-controls")!);
+      for (const el of others) {
+        const box = rect(el);
+        if (box.left < card.right && box.right > card.left && box.top < card.bottom && box.bottom > card.top) found.push(el.className || el.id);
+      }
+      return found;
+    });
+    await expect.poll(problems).toEqual([]);
+    for (const [i, { speaker }] of dilemmas.slice(0, 4).entries()) {
+      const out = page.locator(`[data-hotspot="${speaker === "nadja" ? "goran" : "nadja"}"]`);
+      await out.focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#hint")).toHaveClass(/is-object/);
+      await expect.poll(problems, `keyboard bar open before talk ${i + 1}`).toEqual([]);
+      await out.blur();
+      await expect.poll(problems, `toast before talk ${i + 1}`).toEqual([]);
+      const [x, y] = await page.evaluate(() => {
+        const card = document.querySelector("#mail")!.getBoundingClientRect();
+        return [card.left + card.width / 2, card.top + card.height / 2];
+      });
+      expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)!.closest("#game-root") !== null, [x, y])).toBe(true);
+      await hotspot(page, speaker).click();
+      await expect(page.locator("#dialogue-choices button").first()).toBeEnabled();
+      await page.locator("#dialogue-choices button").first().click();
+      await page.locator("#dialogue-close").click();
+      await expect(page.locator("#mail p")).toBeVisible();
+    }
   });
 }

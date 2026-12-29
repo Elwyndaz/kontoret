@@ -1,7 +1,7 @@
 import "@fontsource/pixelify-sans/400.css";
 import "@fontsource/pixelify-sans/600.css";
 import "./style.css";
-import { applyChoice, createState, dilemmas, evaluate, openerFor, speakers, type Archetype, type Choice, type SpeakerId } from "./data/story";
+import { applyChoice, createState, dilemmas, evaluate, openerFor, openingMail, speakers, type Archetype, type Choice, type Mail, type SpeakerId } from "./data/story";
 import { Bus, OfficeScene, type HotspotId } from "./game/OfficeScene";
 
 type Cue = "click" | "open" | "close" | "confirm" | "look";
@@ -25,6 +25,7 @@ const speakerPortrait = required<HTMLElement>("#speaker-portrait");
 const choices = required<HTMLElement>("#dialogue-choices");
 const dialogueClose = required<HTMLButtonElement>("#dialogue-close");
 const hint = required<HTMLElement>("#hint");
+const mailCard = required<HTMLElement>("#mail");
 const tooltip = required<HTMLElement>("#tooltip");
 const soundToggle = required<HTMLButtonElement>("#sound-toggle");
 const soundIcon = required<HTMLElement>(".sound-icon");
@@ -36,6 +37,9 @@ const hotspotControls = Array.from(document.querySelectorAll<HTMLButtonElement>(
 const result = required<HTMLElement>("#result");
 
 const state = createState();
+// The replies this day's answers have caused, in order; the opening mail is not one of them.
+const mails: Mail[] = [];
+let mailTimer: number | null = null;
 let step = 0;
 let soundEnabled = false;
 let typingTimer: number | null = null;
@@ -72,6 +76,7 @@ startButton.addEventListener("click", () => {
     bus.emit("prototype:start");
     sceneSummary.focus({ preventScroll: true });
     guideToCurrent();
+    mailTimer = window.setTimeout(() => showMail(openingMail), 600);
   }, reducedMotion ? 0 : 320);
   playCue("confirm");
 });
@@ -81,6 +86,7 @@ required<HTMLButtonElement>("#restart-button").addEventListener("click", () => {
   Object.assign(state, createState());
   bus.emit("reaction:clear");
   clearCard();
+  mails.length = 0;
   step = 0;
   result.hidden = true;
   hotspotNav.hidden = true;
@@ -172,6 +178,9 @@ bus.on("toast:show", showToast);
 bus.on("hint:show", showHint);
 bus.on("hint:dismiss", dismissHint);
 
+// The keyboard bar wraps to one to four rows; the mail card sits on top of it while it is open.
+new ResizeObserver(() => mailCard.style.setProperty("--bar", `${hotspotNav.offsetHeight}px`)).observe(hotspotNav);
+
 hotspotControls.forEach((button) => {
   button.addEventListener("click", () => bus.emit("hotspot:activate", button.dataset.hotspot as HotspotId));
   button.addEventListener("focus", () => showHint(button.textContent ?? "Interagera"));
@@ -215,6 +224,7 @@ function openDilemma(): void {
   activeDialogueInvoker = document.activeElement instanceof HTMLElement
     ? document.activeElement
     : hotspotControls.find((button) => button.dataset.hotspot === dilemma.speaker) ?? null;
+  hideMail();
   bus.emit("dialogue:start", dilemma.speaker);
   speakerName.textContent = speakers[dilemma.speaker];
   speakerPortrait.style.setProperty("--portrait", `url(${portraitUrl(dilemma.speaker)})`);
@@ -252,6 +262,7 @@ function selectChoice(choice: Choice): void {
   if (inputLocked) return;
   inputLocked = true;
   applyChoice(state, choice);
+  mails.push(choice.mail);
   choices.querySelectorAll("button").forEach((button) => button.setAttribute("disabled", ""));
   playCue("confirm");
 
@@ -282,8 +293,10 @@ function closeDialogue(): void {
   activeDialogueInvoker?.focus({ preventScroll: true });
   activeDialogueInvoker = null;
   step += 1;
-  if (step < dilemmas.length) guideToCurrent();
-  else window.setTimeout(showResult, reducedMotion ? 0 : 700);
+  if (step < dilemmas.length) {
+    guideToCurrent();
+    showMail(mails[mails.length - 1]);
+  } else window.setTimeout(showResult, reducedMotion ? 0 : 700);
 }
 
 function showResult(): void {
@@ -306,6 +319,13 @@ function showResult(): void {
     li.append(b, line);
     scores.append(li);
   });
+  required<HTMLElement>("#result-mails").replaceChildren(...mails.map(({ from, text }) => {
+    const li = document.createElement("li");
+    li.append(textElement("b", speakers[from]), " ", textElement("span", text));
+    return li;
+  }));
+  const total = dilemmas.flatMap((dilemma) => dilemma.choices).length;
+  required<HTMLElement>("#result-mails-count").textContent = `Du läste ${mails.length} av ${total} mejl. De andra ${total - mails.length} skrivs bara om du svarar annorlunda.`;
   // Made now, not on the click: share() must run inside the tap, and the wait for the file can use that up.
   void drawCard(archetype);
   hotspotNav.hidden = true;
@@ -420,6 +440,27 @@ function portraitUrl(id: SpeakerId): string {
 
 function capitalize(name: string): string {
   return name.charAt(0) + name.slice(1).toLocaleLowerCase("sv-SE");
+}
+
+function textElement(tag: string, text: string): HTMLElement {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+
+function showMail({ from, text }: Mail): void {
+  mailCard.replaceChildren(
+    textElement("small", "KOPIA TILL DIG, AV MISSTAG"),
+    textElement("b", `${speakers[from]} · ${"SV: ".repeat(mails.length)}Nya chefen`),
+    textElement("p", text),
+  );
+  playCue("look");
+}
+
+function hideMail(): void {
+  if (mailTimer !== null) window.clearTimeout(mailTimer);
+  mailTimer = null;
+  mailCard.replaceChildren();
 }
 
 function showHint(text: string): void {

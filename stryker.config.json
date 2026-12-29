@@ -7,7 +7,7 @@
   },
   "coverageAnalysis": "off",
   "mutate": [
-    "src/data/story.ts:267-292"
+    "src/data/story.ts:292-317"
   ],
   "tsconfigFile": "tsconfig.stryker-none.json",
   "ignorePatterns": [

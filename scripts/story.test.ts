@@ -23,7 +23,7 @@ test("createState starts at zero with no tags, and every call is a fresh object"
 
 test("applyChoice adds the tag and every effect, and leaves other axes alone", () => {
   const s = createState();
-  const choice: Choice = { prompt: "", response: "", effects: { tydlighet: 1, trygghet: -1 }, tag: "t1", reaction: "doc" };
+  const choice: Choice = { prompt: "", response: "", effects: { tydlighet: 1, trygghet: -1 }, tag: "t1", reaction: "doc", mail: { from: "liv", text: "" } };
   applyChoice(s, choice);
   applyChoice(s, choice);
   assert.deepEqual(s.scores, { tydlighet: 2, trygghet: -2, delaktighet: 0 });
@@ -86,4 +86,15 @@ test("openerFor uses the first matching tag line, else the plain opener", () => 
 test("story data: the first dilemma has no variant opener, the second reacts to 'meeting'", () => {
   assert.equal(openerFor(dilemmas[0], state(0, 0, 0, ["meeting"])), dilemmas[0].opener);
   assert.match(openerFor(dilemmas[1], state(0, 0, 0, ["meeting"])), /bokat ett möte/);
+});
+
+test("mails: every answer has its own, from a colleague who was not in the talk", () => {
+  const texts = dilemmas.flatMap(({ speaker, choices }) => choices.map(({ mail, tag }) => {
+    assert.notEqual(mail.from, speaker, tag);
+    assert.ok(mail.text.trim(), tag);
+    assert.ok(!mail.text.includes("\u2014"), tag);
+    return mail.text;
+  }));
+  assert.equal(texts.length, 15);
+  assert.equal(new Set(texts).size, 15);
 });

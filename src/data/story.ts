@@ -10,12 +10,20 @@ export interface StoryState {
 // The pixel bubble a colleague shows for the rest of the day. It illustrates the reply, never a verdict (STORY.md).
 export type ReactionId = "doc" | "bulb" | "calendar" | "hourglass" | "question" | "heart" | "speech" | "headphones" | "envelope" | "dots" | "check" | "zzz";
 
+// One mail in the office's thread about the new boss. It comments on what happened and never judges the player.
+export interface Mail {
+  from: SpeakerId;
+  text: string;
+}
+
 export interface Choice {
   prompt: string;
   response: string;
   effects: Partial<Scores>;
   tag: string;
   reaction: ReactionId;
+  // Written by someone who was not in the talk, and only about this answer, so every path holds together.
+  mail: Mail;
 }
 
 export interface Dilemma {
@@ -31,6 +39,8 @@ export interface Dilemma {
 
 export const speakers: Record<SpeakerId, string> = { liv: "LIV", nadja: "NADJA", goran: "GÖRAN", mira: "MIRA" };
 
+export const openingMail: Mail = { from: "mira", text: "Nya chefen har stämplat in. Ser ut som någon som fått en överlämning. Säg inget." };
+
 export const dilemmas: Dilemma[] = [
   {
     id: "beställare",
@@ -45,6 +55,7 @@ export const dilemmas: Dilemma[] = [
         effects: { tydlighet: 1 },
         tag: "owner",
         reaction: "doc",
+        mail: { from: "nadja", text: "Chefen ska prata med alla tre beställarna. Samma dag! Jag har bokat fika åt den som blir kvar." },
       },
       {
         prompt: "Vad skulle du göra om det var ditt beslut?",
@@ -52,6 +63,7 @@ export const dilemmas: Dilemma[] = [
         effects: { trygghet: 1, delaktighet: 1 },
         tag: "ask",
         reaction: "bulb",
+        mail: { from: "goran", text: "Chefen frågade Liv vad hon skulle göra. Jag har jobbat här i elva år och aldrig sett det." },
       },
       {
         prompt: "Ska vi boka ett möte och reda ut det?",
@@ -59,6 +71,7 @@ export const dilemmas: Dilemma[] = [
         effects: { tydlighet: -1, delaktighet: 1 },
         tag: "meeting",
         reaction: "calendar",
+        mail: { from: "goran", text: "Det blir ett möte om Samsyn. Jag för statistik." },
       },
     ],
   },
@@ -78,6 +91,7 @@ export const dilemmas: Dilemma[] = [
         effects: { tydlighet: 1, delaktighet: -1 },
         tag: "hold",
         reaction: "hourglass",
+        mail: { from: "liv", text: "Nyhetsbrevet är stoppat. Det är det tydligaste vi har skickat ut i år." },
       },
       {
         prompt: "Skicka, men skriv vad som faktiskt är oklart just nu.",
@@ -85,6 +99,7 @@ export const dilemmas: Dilemma[] = [
         effects: { trygghet: 1, delaktighet: 1 },
         tag: "honest",
         reaction: "question",
+        mail: { from: "mira", text: "Nyhetsbrevet ska säga att något är oklart. Två personer har redan frågat om vi är hackade." },
       },
       {
         prompt: "Kör. Det är bra att visa fart första dagen.",
@@ -92,6 +107,7 @@ export const dilemmas: Dilemma[] = [
         effects: { tydlighet: -1 },
         tag: "spin",
         reaction: "heart",
+        mail: { from: "liv", text: "Nystart 2.0 går ut klockan tolv. Jag har kvar muggen från 1.0." },
       },
     ],
   },
@@ -111,6 +127,7 @@ export const dilemmas: Dilemma[] = [
         effects: { trygghet: 1, delaktighet: 1 },
         tag: "listen",
         reaction: "speech",
+        mail: { from: "mira", text: "Göran har bett om en whiteboard. Göran. Någon borde skriva ner datumet." },
       },
       {
         prompt: "Skriv ner det i ett PM så tar jag det uppåt.",
@@ -118,6 +135,7 @@ export const dilemmas: Dilemma[] = [
         effects: { tydlighet: 1, trygghet: -1 },
         tag: "pm",
         reaction: "doc",
+        mail: { from: "liv", text: "PM_grund_v3 är på väg uppåt igen. Det hittar själv vid det här laget." },
       },
       {
         prompt: "Vi kör på beslutet. Det är inte läge att riva upp nu.",
@@ -125,6 +143,7 @@ export const dilemmas: Dilemma[] = [
         effects: { tydlighet: 1, trygghet: -1, delaktighet: -1 },
         tag: "push",
         reaction: "headphones",
+        mail: { from: "nadja", text: "Göran har hörlurarna på. Jag tolkar det som ett ja!" },
       },
     ],
   },
@@ -144,6 +163,7 @@ export const dilemmas: Dilemma[] = [
         effects: { trygghet: 1, tydlighet: 1 },
         tag: "open",
         reaction: "envelope",
+        mail: { from: "goran", text: "Chefen sa 'jag vet inte'. Jag läste det två gånger. Det stod kvar." },
       },
       {
         prompt: "Det är inget beslutat. Ni behöver inte oroa er.",
@@ -151,6 +171,7 @@ export const dilemmas: Dilemma[] = [
         effects: { trygghet: -1 },
         tag: "soothe",
         reaction: "dots",
+        mail: { from: "liv", text: "'Inget beslutat.' Jag har börjat packa skrivbordslådan. Bara den översta." },
       },
       {
         prompt: "Vad skulle behöva vara sant för att det skulle kännas okej?",
@@ -158,6 +179,7 @@ export const dilemmas: Dilemma[] = [
         effects: { delaktighet: 1, trygghet: 1, tydlighet: -1 },
         tag: "explore",
         reaction: "bulb",
+        mail: { from: "nadja", text: "Chefen frågade vad som skulle kännas okej! Kan vi göra en workshop av det?" },
       },
     ],
   },
@@ -178,6 +200,7 @@ export const dilemmas: Dilemma[] = [
         effects: { tydlighet: 1, delaktighet: -1 },
         tag: "decide",
         reaction: "check",
+        mail: { from: "mira", text: "Samsyn har en beställare. De andra två vill veta vem som visste." },
       },
       {
         prompt: "Vi tre och ni två sätter oss i morgon och landar det tillsammans.",
@@ -185,6 +208,7 @@ export const dilemmas: Dilemma[] = [
         effects: { delaktighet: 1, trygghet: 1 },
         tag: "together",
         reaction: "calendar",
+        mail: { from: "goran", text: "Möte i morgon, med alla som berörs. Jag tänker lyssna med ena örat." },
       },
       {
         prompt: "Vi låter det ligga till strategidagen.",
@@ -192,6 +216,7 @@ export const dilemmas: Dilemma[] = [
         effects: { tydlighet: -1 },
         tag: "postpone",
         reaction: "zzz",
+        mail: { from: "nadja", text: "Samsyn tas på strategidagen! Jag har redan beställt nyckelband." },
       },
     ],
   },
